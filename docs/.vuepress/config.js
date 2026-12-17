@@ -22,6 +22,10 @@ module.exports = {
             {
                 text: '紫微斗数',
                 link: 'https://hxl888.github.io/jingpan/'
+            },
+            {
+                text: '发泄片刻',
+                link: 'https://hxl888.github.io/pianke/'
             }
         ],
         sidebar: false

@@ -17,6 +17,7 @@
       <div class="hh-actions">
         <a class="hh-btn hh-btn--primary" href="/pages/resume/myself.html">查看简历</a>
         <a class="hh-btn hh-btn--ghost" href="https://hxl888.github.io/jingpan/">紫微斗数</a>
+        <a class="hh-btn hh-btn--ghost" href="https://hxl888.github.io/pianke/">发泄片刻</a>
       </div>
     </section>
 
