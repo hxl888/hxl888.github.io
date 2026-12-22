@@ -825,12 +825,12 @@ html.hh-page .content .hh-hero__title {
   transform: none;
 }
 
-/* —— today: under nav, centered like before —— */
+/* —— today: under nav, left of the centered content column —— */
 .hh-today {
+  width: 100%;
+  max-width: 1400px;
   margin: 0 auto;
-  max-width: min(46em, 100%);
-  padding: 0 8px;
-  text-align: center;
+  text-align: left;
   font-size: 12px;
   line-height: 1.55;
   letter-spacing: 0.04em;
