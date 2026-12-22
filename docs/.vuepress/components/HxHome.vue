@@ -864,7 +864,7 @@ html.hh-page .content .hh-hero__title {
 
 /* —— works: full-bleed bands, no dead right void —— */
 .hh-works {
-  border-top: 1px solid var(--line);
+  border-top: none;
 }
 
 .hh-works__head {
@@ -873,7 +873,20 @@ html.hh-page .content .hh-hero__title {
   align-items: baseline;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 22px clamp(20px, 4vw, 56px) 18px;
+  padding: 8px clamp(20px, 4vw, 56px) 18px;
+  /* short rule instead of full-bleed divider */
+  border-top: none;
+  position: relative;
+}
+
+.hh-works__head::before {
+  content: "";
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  top: 0;
+  width: 48px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 165, 116, 0.55), transparent);
 }
 
 .hh-works__label,
