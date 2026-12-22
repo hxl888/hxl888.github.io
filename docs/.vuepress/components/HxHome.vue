@@ -1,11 +1,6 @@
 <template>
   <div class="hh" id="hx-home" :class="{ 'is-ready': ready }">
-    <div class="hh-veil" aria-hidden="true">
-      <span class="hh-veil__orb hh-veil__orb--a"></span>
-      <span class="hh-veil__orb hh-veil__orb--b"></span>
-      <span class="hh-veil__orb hh-veil__orb--c"></span>
-      <span class="hh-veil__grain"></span>
-    </div>
+    <div class="hh-veil" aria-hidden="true"></div>
 
     <header class="hh-bar">
       <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
@@ -50,17 +45,15 @@
     </section>
 
     <section class="hh-today hh-reveal" id="today" aria-label="今日">
-      <div class="hh-today__inner">
-        <p class="hh-today__label">Today</p>
-        <p class="hh-today__main">
-          <span class="hh-today__solar">{{ today.solar }}</span>
-          <span class="hh-today__dot" aria-hidden="true">·</span>
-          <span>{{ today.weekday }}</span>
-          <span v-if="today.lunar" class="hh-today__dot" aria-hidden="true">·</span>
-          <span v-if="today.lunar" class="hh-today__lunar">{{ today.lunar }}</span>
-        </p>
-        <p v-if="today.quote" class="hh-today__quote">{{ today.quote }}</p>
-      </div>
+      <p class="hh-today__line">
+        <span class="hh-today__solar">{{ today.solar }}</span>
+        <span class="hh-today__dot" aria-hidden="true">·</span>
+        <span>{{ today.weekday }}</span>
+        <span v-if="today.lunar" class="hh-today__dot" aria-hidden="true">·</span>
+        <span v-if="today.lunar" class="hh-today__lunar">{{ today.lunar }}</span>
+        <span v-if="today.quote" class="hh-today__sep" aria-hidden="true">—</span>
+        <span v-if="today.quote" class="hh-today__quote">{{ today.quote }}</span>
+      </p>
     </section>
 
     <section class="hh-works" id="works" aria-label="作品">
@@ -347,7 +340,6 @@ export default {
     document.documentElement.classList.add('hh-page')
     requestAnimationFrame(() => {
       this.ready = true
-      this.loadFontsIdle()
     })
     this.bindReveal()
     if (location.hash) {
@@ -364,33 +356,6 @@ export default {
   methods: {
     pad (n) {
       return n < 10 ? '0' + n : String(n)
-    },
-    loadFontsIdle () {
-      // Skip remote fonts on Save-Data / 2G — system stack is already set
-      try {
-        if (navigator.connection) {
-          if (navigator.connection.saveData) return
-          const ect = navigator.connection.effectiveType
-          if (ect === 'slow-2g' || ect === '2g') return
-        }
-      } catch (e) {}
-      const run = () => this.injectLatinFonts()
-      if (typeof requestIdleCallback === 'function') {
-        requestIdleCallback(run, { timeout: 1800 })
-      } else {
-        setTimeout(run, 80)
-      }
-    },
-    injectLatinFonts () {
-      if (document.getElementById('hx-fonts')) return
-      // Latin only — no Noto Serif SC (CJK webfont is the main load killer)
-      const link = document.createElement('link')
-      link.id = 'hx-fonts'
-      link.rel = 'stylesheet'
-      link.href = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Manrope:wght@400;600&display=swap'
-      link.media = 'print'
-      link.onload = function () { this.media = 'all' }
-      document.head.appendChild(link)
     },
     go (id, push) {
       const el = document.getElementById(id === 'top' ? 'top' : id)
@@ -490,10 +455,10 @@ html.hh-page .content > :first-child {
   --metal-mid: #e4dcc8;
   --metal-lo: #b9ae96;
   --metal-warm: #d4c4a4;
-  /* CJK from system (instant); Manrope / JetBrains swap in after idle */
+  /* system only — no remote webfonts (CN / Google hang) */
   --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --font-sans: "Manrope", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   position: relative;
   width: 100%;
@@ -551,59 +516,11 @@ html.hh-page .content .hh a {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, #0b0b0a 0%, #10100e 50%, #0b0b0a 100%);
-}
-
-.hh-veil__orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(12px);
-  /* start after paint — avoids competing with first content */
-  animation: none;
-  opacity: 0.85;
-}
-
-.hh.is-ready .hh-veil__orb {
-  animation: hh-drift 18s ease-in-out infinite alternate;
-}
-
-.hh-veil__orb--a {
-  width: min(58vw, 640px);
-  height: min(58vw, 640px);
-  top: -16%;
-  right: -8%;
-  background: radial-gradient(circle, rgba(196, 165, 116, 0.22), transparent 68%);
-}
-
-.hh-veil__orb--b {
-  width: min(42vw, 460px);
-  height: min(42vw, 460px);
-  left: -12%;
-  top: 42%;
-  background: radial-gradient(circle, rgba(70, 100, 120, 0.16), transparent 70%);
-  animation-delay: -6s;
-}
-
-.hh-veil__orb--c {
-  width: min(36vw, 380px);
-  height: min(36vw, 380px);
-  right: 10%;
-  bottom: 8%;
-  background: radial-gradient(circle, rgba(80, 120, 100, 0.12), transparent 70%);
-  animation-delay: -11s;
-}
-
-.hh-veil__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.28;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-}
-
-@keyframes hh-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-2%, 3%, 0) scale(1.06); }
+  /* static wash only — no blur orbs / grain (they lag on mobile) */
+  background:
+    radial-gradient(55% 40% at 88% 8%, rgba(196, 165, 116, 0.14), transparent 62%),
+    radial-gradient(40% 35% at 8% 55%, rgba(70, 100, 120, 0.1), transparent 70%),
+    linear-gradient(180deg, #0b0b0a 0%, #10100e 50%, #0b0b0a 100%);
 }
 
 .hh > *:not(.hh-veil) {
@@ -620,9 +537,7 @@ html.hh-page .content .hh a {
   align-items: center;
   justify-content: space-between;
   padding: 16px clamp(20px, 4vw, 56px) 12px;
-  background: linear-gradient(180deg, rgba(11, 11, 10, 0.92), rgba(11, 11, 10, 0.55) 70%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, rgba(11, 11, 10, 0.96) 40%, rgba(11, 11, 10, 0.7) 75%, transparent);
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.7s ease, transform 0.7s ease;
@@ -788,19 +703,14 @@ html.hh-page .content .hh-hero__title {
   display: grid;
   place-items: center;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-  /* shadow on wrapper — filter on clipped text breaks into solid slabs */
-  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.35));
 }
 
 .hh-hero__stage-inner::before {
   content: "";
   position: absolute;
   inset: 6% 4%;
-  background: radial-gradient(circle at 55% 42%, rgba(196, 165, 116, 0.34), transparent 64%);
-  filter: blur(2px);
+  background: radial-gradient(circle at 55% 42%, rgba(196, 165, 116, 0.28), transparent 64%);
   pointer-events: none;
-  animation: hh-glow 8s ease-in-out infinite alternate;
 }
 
 .hh-hero__fang {
@@ -813,7 +723,6 @@ html.hh-page .content .hh-hero__title {
   font-size: clamp(24px, 2.8vw, 36px);
   color: var(--bronze);
   letter-spacing: 0.08em;
-  animation: hh-soft 7s ease-in-out infinite alternate;
 }
 
 .hh-hero__cun {
@@ -832,7 +741,6 @@ html.hh-page .content .hh-hero__title {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   user-select: none;
-  animation: hh-breathe 8s ease-in-out infinite alternate;
 }
 
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -849,7 +757,6 @@ html.hh-page .content .hh-hero__title {
   z-index: 3;
   border: 1px solid rgba(239, 236, 228, 0.12);
   pointer-events: none;
-  animation: hh-frame 10s ease-in-out infinite alternate;
 }
 
 .hh-hero__frame span {
@@ -896,26 +803,6 @@ html.hh-page .content .hh-hero__title {
   }
 }
 
-@keyframes hh-breathe {
-  from { filter: brightness(1); transform: translateY(0); }
-  to { filter: brightness(1.08); transform: translateY(-8px); }
-}
-
-@keyframes hh-soft {
-  from { opacity: 0.7; transform: translateY(0); }
-  to { opacity: 1; transform: translateY(-4px); }
-}
-
-@keyframes hh-frame {
-  from { opacity: 0.65; }
-  to { opacity: 1; }
-}
-
-@keyframes hh-glow {
-  from { opacity: 0.75; transform: scale(1); }
-  to { opacity: 1; transform: scale(1.06); }
-}
-
 /* —— reveal —— */
 .hh-reveal {
   opacity: 0;
@@ -931,37 +818,18 @@ html.hh-page .content .hh-hero__title {
   transform: none;
 }
 
-/* —— today strip: between hero & works —— */
+/* —— today: one quiet line, no panel/box —— */
 .hh-today {
-  border-top: 1px solid var(--line);
-}
-
-.hh-today__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 12px clamp(20px, 4vw, 56px) 14px;
+  padding: 4px clamp(20px, 4vw, 56px) 18px;
 }
 
-.hh-today__label {
+.hh-today__line {
   margin: 0;
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
-.hh-today__main {
-  margin: 0;
-  flex: 1 1 auto;
-  min-width: 0;
+  max-width: 42em;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.7;
   letter-spacing: 0.04em;
   color: var(--bone-dim);
 }
@@ -982,12 +850,14 @@ html.hh-page .content .hh-hero__title {
   opacity: 0.7;
 }
 
+.hh-today__sep {
+  margin: 0 0.55em;
+  color: var(--mute);
+  opacity: 0.55;
+}
+
 .hh-today__quote {
-  flex: 1 1 100%;
-  margin: 4px 0 0;
   font-family: var(--font-display);
-  font-size: 14px;
-  line-height: 1.65;
   letter-spacing: 0.08em;
   color: var(--bone-dim);
 }
@@ -1351,10 +1221,6 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hh-veil__orb,
-  .hh-hero__fang,
-  .hh-hero__cun,
-  .hh-hero__frame,
   .hh-bar,
   .hh-hero__index,
   .hh-hero__title,
@@ -1363,10 +1229,7 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   .hh-hero__cta,
   .hh-hero__stage,
   .hh-reveal,
-  .hh-band__name,
-  .hh-band__arrow,
   .hh-band__wash,
-  .hh-band__ghost,
   .hh-hero__stage-inner {
     animation: none !important;
     transition: none !important;

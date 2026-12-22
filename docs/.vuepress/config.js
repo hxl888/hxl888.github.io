@@ -9,14 +9,8 @@ module.exports = {
         ['link', { rel: 'icon', href: '/favicon.png' }],
         ['meta', { name: 'theme-color', content: '#0b0b0a' }],
         // first paint: dark canvas before JS/CSS (avoids white flash)
-        ['style', {}, 'html,body{background:#0b0b0a;margin:0}'],
-        // latin display fonts only (CJK uses system); warm connections early
-        ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
-        ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
-        ['link', {
-            rel: 'dns-prefetch',
-            href: 'https://fonts.gstatic.com'
-        }]
+        // no Google Fonts — CN access hangs; system stacks only
+        ['style', {}, 'html,body{background:#0b0b0a;margin:0}']
     ],
     themeConfig: {
         activeHeaderLinks: true,
