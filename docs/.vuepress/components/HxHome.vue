@@ -3,10 +3,21 @@
     <div class="hh-veil" aria-hidden="true"></div>
 
     <header class="hh-bar">
-      <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
-      <nav class="hh-bar__nav" aria-label="本页导航">
-        <a class="hh-bar__resume" href="/pages/resume/myself.html" @click.prevent="goResume">简历</a>
-      </nav>
+      <div class="hh-bar__row">
+        <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
+        <nav class="hh-bar__nav" aria-label="本页导航">
+          <a class="hh-bar__resume" href="/pages/resume/myself.html" @click.prevent="goResume">简历</a>
+        </nav>
+      </div>
+      <p class="hh-today" id="today" aria-label="今日">
+        <span class="hh-today__solar">{{ today.solar }}</span>
+        <span class="hh-today__dot" aria-hidden="true">·</span>
+        <span>{{ today.weekday }}</span>
+        <span v-if="today.lunar" class="hh-today__dot" aria-hidden="true">·</span>
+        <span v-if="today.lunar" class="hh-today__lunar">{{ today.lunar }}</span>
+        <span v-if="today.quote" class="hh-today__sep" aria-hidden="true">—</span>
+        <span v-if="today.quote" class="hh-today__quote">{{ today.quote }}</span>
+      </p>
     </header>
 
     <section class="hh-hero" id="top">
@@ -42,18 +53,6 @@
           <p class="hh-hero__year">{{ year }}</p>
         </div>
       </div>
-    </section>
-
-    <section class="hh-today hh-reveal" id="today" aria-label="今日">
-      <p class="hh-today__line">
-        <span class="hh-today__solar">{{ today.solar }}</span>
-        <span class="hh-today__dot" aria-hidden="true">·</span>
-        <span>{{ today.weekday }}</span>
-        <span v-if="today.lunar" class="hh-today__dot" aria-hidden="true">·</span>
-        <span v-if="today.lunar" class="hh-today__lunar">{{ today.lunar }}</span>
-        <span v-if="today.quote" class="hh-today__sep" aria-hidden="true">—</span>
-        <span v-if="today.quote" class="hh-today__quote">{{ today.quote }}</span>
-      </p>
     </section>
 
     <section class="hh-works" id="works" aria-label="作品">
@@ -360,7 +359,7 @@ export default {
     go (id, push) {
       const el = document.getElementById(id === 'top' ? 'top' : id)
       if (!el) return
-      const top = el.getBoundingClientRect().top + window.pageYOffset - 56
+      const top = el.getBoundingClientRect().top + window.pageYOffset - 88
       window.scrollTo({ top, behavior: 'smooth' })
       if (push !== false) {
         history.replaceState(null, '', id === 'top' ? '#' : '#' + id)
@@ -528,16 +527,17 @@ html.hh-page .content .hh a {
   z-index: 1;
 }
 
-/* —— bar —— */
+/* —— bar + today under nav —— */
 .hh-bar {
   position: sticky;
   top: 0;
   z-index: 30;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px clamp(20px, 4vw, 56px) 12px;
-  background: linear-gradient(180deg, rgba(11, 11, 10, 0.96) 40%, rgba(11, 11, 10, 0.7) 75%, transparent);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 14px clamp(20px, 4vw, 56px) 10px;
+  background: linear-gradient(180deg, rgba(11, 11, 10, 0.97) 55%, rgba(11, 11, 10, 0.82) 82%, transparent);
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.7s ease, transform 0.7s ease;
@@ -546,6 +546,13 @@ html.hh-page .content .hh a {
 .hh.is-ready .hh-bar {
   opacity: 1;
   transform: none;
+}
+
+.hh-bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .hh-bar__mark {
@@ -818,20 +825,17 @@ html.hh-page .content .hh-hero__title {
   transform: none;
 }
 
-/* —— today: one quiet line, no panel/box —— */
+/* —— today: under nav, one quiet line —— */
 .hh-today {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 4px clamp(20px, 4vw, 56px) 18px;
-}
-
-.hh-today__line {
   margin: 0;
-  max-width: 42em;
-  font-size: 13px;
-  line-height: 1.7;
+  max-width: min(42em, 100%);
+  font-size: 12px;
+  line-height: 1.55;
   letter-spacing: 0.04em;
   color: var(--bone-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hh-today__solar {
@@ -858,8 +862,16 @@ html.hh-page .content .hh-hero__title {
 
 .hh-today__quote {
   font-family: var(--font-display);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--bone-dim);
+}
+
+@media (max-width: 640px) {
+  .hh-today {
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.6;
+  }
 }
 
 /* —— works: full-bleed bands, no dead right void —— */
