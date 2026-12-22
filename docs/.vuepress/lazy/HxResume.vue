@@ -17,7 +17,7 @@
         <a href="#contact">联系</a>
       </nav>
       <div class="hx-nav__actions">
-        <a class="hx-nav__text no-print" href="/">回博客</a>
+        <a class="hx-nav__text no-print" href="/">回首页</a>
         <a class="hx-btn hx-btn--primary hx-btn--sm no-print" href="/hxl-resume.pdf" download="胡新磊简历.pdf">存为 PDF</a>
       </div>
     </div>

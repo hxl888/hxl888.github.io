@@ -1,4 +1,7 @@
-export default ({ router }) => {
+export default ({ Vue, router }) => {
+  // Resume is heavy; keep it out of the home chunk (async register)
+  Vue.component('HxResume', () => import('./lazy/HxResume.vue'))
+
   if (typeof window === 'undefined') return
 
   // VuePress forces target=_blank on external nav links; keep same-tab like homepage CTAs
