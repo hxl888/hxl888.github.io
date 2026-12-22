@@ -3,26 +3,22 @@
     <div class="hh-veil" aria-hidden="true"></div>
 
     <header class="hh-bar">
-      <div class="hh-bar__row">
-        <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
-        <nav class="hh-bar__nav" aria-label="本页导航">
-          <a class="hh-bar__resume" href="/pages/resume/myself.html" @click.prevent="goResume">简历</a>
-        </nav>
-      </div>
-      <p class="hh-today" id="today" aria-label="今日">
-        <span class="hh-today__solar">{{ today.solar }}</span>
-        <span class="hh-today__dot" aria-hidden="true">·</span>
-        <span>{{ today.weekday }}</span>
-        <span v-if="today.lunar" class="hh-today__dot" aria-hidden="true">·</span>
-        <span v-if="today.lunar" class="hh-today__lunar">{{ today.lunar }}</span>
-        <span v-if="today.quote" class="hh-today__sep" aria-hidden="true">—</span>
-        <span v-if="today.quote" class="hh-today__quote">{{ today.quote }}</span>
-      </p>
+      <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
     </header>
 
     <section class="hh-hero" id="top">
       <div class="hh-hero__copy">
         <p class="hh-hero__index">Studio / Online</p>
+        <div class="hh-hero__today" id="today" aria-label="今日">
+          <p v-if="today.quote" class="hh-hero__epigraph">{{ today.quote }}</p>
+          <p class="hh-hero__date">
+            <span>{{ today.compact }}</span>
+            <template v-if="today.lunar">
+              <span class="hh-hero__date-dot" aria-hidden="true">·</span>
+              <span>{{ today.lunar }}</span>
+            </template>
+          </p>
+        </div>
         <h1 class="hh-hero__title">
           可玩在此<br>
           收于方寸
@@ -32,10 +28,20 @@
           <span>{{ workNames }}</span><br>
           打开即用，不必多言。
         </p>
-        <a class="hh-hero__cta" href="#works" @click.prevent="go('works')">
-          <span>Browse Works</span>
-          <span class="hh-hero__cta-line" aria-hidden="true"></span>
-        </a>
+        <div class="hh-hero__actions">
+          <a class="hh-hero__cta" href="#works" @click.prevent="go('works')">
+            <span>Browse Works</span>
+            <span class="hh-hero__cta-line" aria-hidden="true"></span>
+          </a>
+          <a
+            class="hh-hero__about"
+            href="/pages/resume/myself.html"
+            @click.prevent="goResume"
+          >
+            <span>关于我</span>
+            <span class="hh-hero__about-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       <div
@@ -69,23 +75,27 @@
         :href="w.href"
         :style="{ '--i': i }"
       >
-        <div class="hh-band__wash" aria-hidden="true"></div>
-        <span class="hh-band__ghost" aria-hidden="true">{{ pad(i + 1) }}</span>
-        <div class="hh-band__inner">
-          <div class="hh-band__meta">
-            <span class="hh-band__num">{{ pad(i + 1) }}</span>
-            <span class="hh-band__slash" aria-hidden="true">/</span>
-            <span class="hh-band__tag">{{ w.tag }}</span>
-          </div>
-          <div class="hh-band__body">
-            <div class="hh-band__copy">
-              <h2 class="hh-band__name">{{ w.name }}</h2>
-              <p class="hh-band__en">{{ w.en }}</p>
-              <p class="hh-band__desc">{{ w.desc }}</p>
+        <div class="hh-band__rail">
+          <div class="hh-band__wash" aria-hidden="true"></div>
+          <div class="hh-band__inner">
+            <div class="hh-band__meta">
+              <span class="hh-band__num">{{ pad(i + 1) }}</span>
+              <span class="hh-band__slash" aria-hidden="true">/</span>
+              <span class="hh-band__tag">{{ w.tag }}</span>
             </div>
-            <div class="hh-band__cta">
-              <span class="hh-band__go">Enter</span>
-              <span class="hh-band__arrow" aria-hidden="true">↗</span>
+            <div class="hh-band__body">
+              <div class="hh-band__copy">
+                <h2 class="hh-band__name">{{ w.name }}</h2>
+                <p class="hh-band__en">{{ w.en }}</p>
+                <p class="hh-band__desc">{{ w.desc }}</p>
+              </div>
+              <div class="hh-band__aside">
+                <span class="hh-band__short" aria-hidden="true">{{ w.short }}</span>
+                <div class="hh-band__cta">
+                  <span class="hh-band__go">Enter</span>
+                  <span class="hh-band__arrow" aria-hidden="true">↗</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -94,6 +104,7 @@
 
     <footer class="hh-foot">
       <span>© {{ year }} 方寸</span>
+      <a class="hh-foot__link" href="/pages/resume/myself.html" @click.prevent="goResume">关于我 <span aria-hidden="true">↗</span></a>
       <a href="mailto:2653586693@qq.com">2653586693@qq.com</a>
       <a href="#top" @click.prevent="go('top')">Top</a>
     </footer>
@@ -328,8 +339,7 @@ export default {
     today () {
       var d = new Date()
       return {
-        solar: d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日',
-        weekday: WEEKDAYS[d.getDay()],
+        compact: (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + WEEKDAYS[d.getDay()],
         lunar: todayLunarLine(d),
         quote: quoteForDate(d)
       }
@@ -412,7 +422,7 @@ export default {
 <style>
 html.hh-page,
 html.hh-page body {
-  background: #0b0b0a !important;
+  background: #ebe8e2 !important;
   scroll-behavior: smooth;
 }
 
@@ -443,17 +453,18 @@ html.hh-page .content > :first-child {
 }
 
 .hh {
-  --bone: #efece4;
-  --bone-dim: #a8a49a;
-  --mute: #6e6a62;
-  --line: rgba(239, 236, 228, 0.12);
-  --bronze: #c4a574;
-  --canvas: #0b0b0a;
-  /* display titles: ivory metal (lighter kin of 「寸」 gold) */
-  --metal-hi: #faf7f0;
-  --metal-mid: #e4dcc8;
-  --metal-lo: #b9ae96;
-  --metal-warm: #d4c4a4;
+  /* light stone paper — ink text, not void black */
+  --bone: #1a1814;
+  --bone-dim: #5a554c;
+  --mute: #8a8478;
+  --line: rgba(26, 24, 20, 0.1);
+  --bronze: #8f7348;
+  --canvas: #ebe8e2;
+  /* display titles: ink → bronze foil on light paper */
+  --metal-hi: #2a2418;
+  --metal-mid: #8a6e3e;
+  --metal-lo: #b8955a;
+  --metal-warm: #a08050;
   /* system only — no remote webfonts (CN / Google hang) */
   --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
@@ -517,9 +528,10 @@ html.hh-page .content .hh a {
   z-index: 0;
   /* static wash only — no blur orbs / grain (they lag on mobile) */
   background:
-    radial-gradient(55% 40% at 88% 8%, rgba(196, 165, 116, 0.14), transparent 62%),
-    radial-gradient(40% 35% at 8% 55%, rgba(70, 100, 120, 0.1), transparent 70%),
-    linear-gradient(180deg, #0b0b0a 0%, #10100e 50%, #0b0b0a 100%);
+    radial-gradient(58% 42% at 86% 6%, rgba(180, 150, 100, 0.16), transparent 64%),
+    radial-gradient(44% 38% at 10% 58%, rgba(100, 130, 140, 0.1), transparent 72%),
+    radial-gradient(50% 45% at 50% 100%, rgba(160, 140, 110, 0.12), transparent 70%),
+    linear-gradient(180deg, #f2efe9 0%, #ebe8e2 48%, #e4e0d8 100%);
 }
 
 .hh > *:not(.hh-veil) {
@@ -527,17 +539,15 @@ html.hh-page .content .hh a {
   z-index: 1;
 }
 
-/* —— bar + today under nav —— */
+/* —— bar: brand only —— */
 .hh-bar {
   position: sticky;
   top: 0;
   z-index: 30;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  padding: 14px clamp(20px, 4vw, 56px) 12px;
-  background: linear-gradient(180deg, rgba(11, 11, 10, 0.97) 55%, rgba(11, 11, 10, 0.82) 82%, transparent);
+  align-items: center;
+  padding: 16px clamp(20px, 4vw, 56px) 10px;
+  background: linear-gradient(180deg, rgba(235, 232, 226, 0.96) 55%, rgba(235, 232, 226, 0.78) 82%, transparent);
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.7s ease, transform 0.7s ease;
@@ -548,40 +558,11 @@ html.hh-page .content .hh a {
   transform: none;
 }
 
-.hh-bar__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
 .hh-bar__mark {
   font-family: var(--font-display);
   font-size: 22px;
   letter-spacing: 0.28em;
   color: var(--bone) !important;
-}
-
-.hh-bar__nav {
-  display: flex;
-  gap: 28px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  letter-spacing: 0.12em;
-}
-
-.hh-bar__nav a {
-  color: var(--bone-dim) !important;
-  transition: color 0.2s;
-}
-
-.hh-bar__nav a:hover {
-  color: var(--bone) !important;
-}
-
-.hh-bar__resume {
-  color: var(--bronze) !important;
-  border-bottom: none !important;
 }
 
 /* —— hero: left copy | right monument (matches design) —— */
@@ -605,10 +586,11 @@ html.hh-page .content .hh-hero {
 }
 
 .hh-hero__index,
+.hh-hero__today,
 .hh-hero__title,
 .hh-hero__rule,
 .hh-hero__lead,
-.hh-hero__cta,
+.hh-hero__actions,
 .hh-hero__stage {
   opacity: 0;
   transform: translateY(18px);
@@ -616,19 +598,62 @@ html.hh-page .content .hh-hero {
 }
 
 .hh.is-ready .hh-hero__index { transition-delay: 0.05s; opacity: 1; transform: none; }
-.hh.is-ready .hh-hero__title { transition-delay: 0.12s; opacity: 1; transform: none; }
+.hh.is-ready .hh-hero__today { transition-delay: 0.08s; opacity: 1; transform: none; }
+.hh.is-ready .hh-hero__title { transition-delay: 0.14s; opacity: 1; transform: none; }
 .hh.is-ready .hh-hero__rule { transition-delay: 0.2s; opacity: 1; transform: none; }
 .hh.is-ready .hh-hero__lead { transition-delay: 0.26s; opacity: 1; transform: none; }
-.hh.is-ready .hh-hero__cta { transition-delay: 0.32s; opacity: 1; transform: none; }
+.hh.is-ready .hh-hero__actions { transition-delay: 0.32s; opacity: 1; transform: none; }
 .hh.is-ready .hh-hero__stage { transition-delay: 0.16s; opacity: 1; transform: none; }
 
 .hh-hero__index {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--mute);
+}
+
+/* today as hero epigraph — not a sticky status strip */
+.hh-hero__today {
+  margin: 0 0 16px;
+  max-width: 22em;
+}
+
+.hh-hero__epigraph,
+.hh-hero__date {
+  margin: 0;
+}
+
+.hh-hero__epigraph {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+  color: var(--bronze);
+}
+
+.hh-hero__date {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--mute);
+}
+
+.hh-hero__date-dot {
+  margin: 0 0.35em;
+  opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+  .hh-hero__epigraph {
+    font-size: 15px;
+  }
+
+  .hh-hero__date {
+    font-size: 12px;
+  }
 }
 
 .hh-hero__title,
@@ -639,14 +664,14 @@ html.hh-page .content .hh-hero__title {
   font-size: clamp(32px, 4.8vw, 64px);
   line-height: 1.14;
   letter-spacing: 0.06em;
-  color: #e8d9b8;
+  color: #6a5430;
   background-color: transparent !important;
   background-image: linear-gradient(
     165deg,
-    #fff6e4 0%,
-    #e8d4a8 42%,
-    #c4a574 78%,
-    #9a7f55 100%
+    #3a3020 0%,
+    #8f7348 38%,
+    #c4a06a 72%,
+    #a88858 100%
   ) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
@@ -668,11 +693,18 @@ html.hh-page .content .hh-hero__title {
   color: var(--bone-dim);
 }
 
+.hh-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 22px;
+}
+
 .hh-hero__cta {
   display: inline-flex;
   align-items: center;
   gap: 16px;
-  margin-top: 22px;
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: 0.18em;
@@ -691,6 +723,35 @@ html.hh-page .content .hh-hero__title {
 
 .hh-hero__cta:hover .hh-hero__cta-line {
   width: 96px;
+}
+
+/* secondary nav affordance — must read as a jump (global `.hh a` kills underline) */
+.hh-hero__about,
+html.hh-page .content .hh .hh-hero__about {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--bronze) !important;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.hh-hero__about-arrow {
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hh-hero__about:hover,
+html.hh-page .content .hh .hh-hero__about:hover {
+  color: var(--bone) !important;
+}
+
+.hh-hero__about:hover .hh-hero__about-arrow {
+  transform: translate(3px, -3px);
 }
 
 .hh-hero__stage {
@@ -716,7 +777,7 @@ html.hh-page .content .hh-hero__title {
   content: "";
   position: absolute;
   inset: 6% 4%;
-  background: radial-gradient(circle at 55% 42%, rgba(196, 165, 116, 0.28), transparent 64%);
+  background: radial-gradient(circle at 55% 42%, rgba(143, 115, 72, 0.18), transparent 64%);
   pointer-events: none;
 }
 
@@ -741,9 +802,9 @@ html.hh-page .content .hh-hero__title {
   font-size: clamp(96px, 12vw, 168px);
   line-height: 0.9;
   letter-spacing: 0.02em;
-  color: #e4d3b0;
+  color: #8f7348;
   background-color: transparent;
-  background-image: linear-gradient(180deg, var(--metal-hi) 0%, #d0b98a 42%, #8a7a5e 100%);
+  background-image: linear-gradient(180deg, #2a2418 0%, #8f7348 48%, #b8955a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -752,8 +813,8 @@ html.hh-page .content .hh-hero__title {
 
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
   .hh-hero__cun {
-    color: #d8c4a0;
-    -webkit-text-fill-color: #d8c4a0;
+    color: #8f7348;
+    -webkit-text-fill-color: #8f7348;
     background: none;
   }
 }
@@ -762,7 +823,7 @@ html.hh-page .content .hh-hero__title {
   position: absolute;
   inset: 7% 9%;
   z-index: 3;
-  border: 1px solid rgba(239, 236, 228, 0.12);
+  border: 1px solid rgba(26, 24, 20, 0.1);
   pointer-events: none;
 }
 
@@ -825,53 +886,6 @@ html.hh-page .content .hh-hero__title {
   transform: none;
 }
 
-/* —— today: under nav, left of the centered content column —— */
-.hh-today {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  text-align: left;
-  font-size: 12px;
-  line-height: 1.55;
-  letter-spacing: 0.04em;
-  color: var(--bone-dim);
-}
-
-.hh-today__solar {
-  font-family: var(--font-display);
-  letter-spacing: 0.06em;
-  color: var(--bone);
-}
-
-.hh-today__lunar {
-  color: var(--bronze);
-}
-
-.hh-today__dot {
-  margin: 0 0.35em;
-  color: var(--mute);
-  opacity: 0.7;
-}
-
-.hh-today__sep {
-  margin: 0 0.55em;
-  color: var(--mute);
-  opacity: 0.55;
-}
-
-.hh-today__quote {
-  font-family: var(--font-display);
-  letter-spacing: 0.06em;
-  color: var(--bone-dim);
-}
-
-@media (max-width: 640px) {
-  .hh-today {
-    font-size: 11px;
-    line-height: 1.65;
-  }
-}
-
 /* —— works: full-bleed bands, no dead right void —— */
 .hh-works {
   border-top: none;
@@ -918,50 +932,15 @@ html.hh-page .content .hh-hero__title {
   contain-intrinsic-size: auto 240px;
 }
 
-.hh-band__wash {
-  position: absolute;
-  inset: 0;
-  opacity: 0.85;
-  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+/* wash + copy share one column — no boxed seal, no void numerals */
+.hh-band__rail {
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  overflow: hidden;
 }
 
-.hh-band--ink .hh-band__wash {
-  background:
-    radial-gradient(55% 120% at 88% 45%, rgba(90, 120, 150, 0.42), transparent 62%),
-    linear-gradient(105deg, transparent 42%, rgba(90, 120, 150, 0.08) 100%);
-}
-
-.hh-band--ember .hh-band__wash {
-  background:
-    radial-gradient(55% 120% at 88% 45%, rgba(180, 100, 60, 0.38), transparent 62%),
-    linear-gradient(105deg, transparent 42%, rgba(180, 100, 60, 0.08) 100%);
-}
-
-.hh-band--moss .hh-band__wash {
-  background:
-    radial-gradient(55% 120% at 88% 45%, rgba(70, 130, 100, 0.4), transparent 62%),
-    linear-gradient(105deg, transparent 42%, rgba(70, 130, 100, 0.08) 100%);
-}
-
-.hh-band__ghost {
-  position: absolute;
-  right: clamp(8px, 2vw, 40px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(120px, 22vw, 280px);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  color: rgba(239, 236, 228, 0.045);
-  pointer-events: none;
-  user-select: none;
-  transition: color 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hh-band::before {
+.hh-band__rail::before {
   content: "";
   position: absolute;
   left: 0;
@@ -973,23 +952,43 @@ html.hh-page .content .hh-hero__title {
   z-index: 2;
 }
 
-.hh-band--ink::before { background: #5a7896; }
-.hh-band--ember::before { background: #b46a3c; }
-.hh-band--moss::before { background: #4a8a68; }
+.hh-band--ink .hh-band__rail::before { background: #5a7896; }
+.hh-band--ember .hh-band__rail::before { background: #b46a3c; }
+.hh-band--moss .hh-band__rail::before { background: #4a8a68; }
+
+.hh-band:hover .hh-band__rail::before {
+  opacity: 1;
+  width: 3px;
+}
+
+.hh-band__wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.hh-band--ink .hh-band__wash {
+  background:
+    radial-gradient(52% 120% at 88% 48%, rgba(90, 120, 150, 0.26), transparent 68%),
+    linear-gradient(100deg, transparent 46%, rgba(90, 120, 150, 0.07) 100%);
+}
+
+.hh-band--ember .hh-band__wash {
+  background:
+    radial-gradient(52% 120% at 88% 48%, rgba(180, 100, 60, 0.24), transparent 68%),
+    linear-gradient(100deg, transparent 46%, rgba(180, 100, 60, 0.07) 100%);
+}
+
+.hh-band--moss .hh-band__wash {
+  background:
+    radial-gradient(52% 120% at 88% 48%, rgba(70, 130, 100, 0.24), transparent 68%),
+    linear-gradient(100deg, transparent 46%, rgba(70, 130, 100, 0.07) 100%);
+}
 
 .hh-band:hover .hh-band__wash {
   opacity: 1;
-  transform: scale(1.03);
-}
-
-.hh-band:hover .hh-band__ghost {
-  color: rgba(239, 236, 228, 0.08);
-  transform: translateY(-52%) translateX(-6px);
-}
-
-.hh-band:hover::before {
-  opacity: 1;
-  width: 3px;
 }
 
 .hh-band__inner {
@@ -997,10 +996,8 @@ html.hh-page .content .hh-hero__title {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: clamp(28px, 4.5vh, 48px) clamp(20px, 4vw, 56px);
+  gap: 16px;
+  padding: clamp(28px, 4vh, 48px) clamp(20px, 4vw, 56px);
 }
 
 .hh-band__meta {
@@ -1037,17 +1034,37 @@ html.hh-page .content .hh-hero__title {
 
 .hh-band__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "copy cta";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   align-items: end;
-  column-gap: clamp(20px, 3.5vw, 48px);
 }
 
 .hh-band__copy {
-  grid-area: copy;
   min-width: 0;
-  max-width: 40em;
+  max-width: 42em;
 }
+
+.hh-band__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hh-band__short {
+  display: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(40px, 4.6vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(26, 24, 20, 0.22);
+  user-select: none;
+}
+
+.hh-band--ink .hh-band__short { color: rgba(58, 90, 120, 0.42); }
+.hh-band--ember .hh-band__short { color: rgba(150, 84, 48, 0.42); }
+.hh-band--moss .hh-band__short { color: rgba(48, 110, 78, 0.42); }
 
 .hh-band__name,
 html.hh-page .content .hh-band__name {
@@ -1057,55 +1074,49 @@ html.hh-page .content .hh-band__name {
   font-size: clamp(40px, 6vw, 80px);
   line-height: 1;
   letter-spacing: 0.02em;
-  color: #e8e0d0;
+  color: #2a2418;
   background-color: transparent !important;
   background-image: linear-gradient(
     165deg,
-    #fff8ec 0%,
-    #e8dcc4 45%,
-    #c4b49a 100%
+    #1a1814 0%,
+    #5a5040 45%,
+    #8a7a62 100%
   ) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 0.45s ease;
-}
-
-.hh-band:hover .hh-band__name {
-  transform: translateX(8px);
-  letter-spacing: 0.04em;
 }
 
 /* per-band tint — readable glyphs, not flat slabs */
 .hh-band--ink .hh-band__name,
 html.hh-page .content .hh-band--ink .hh-band__name {
-  color: #c8d4e4;
+  color: #2a3848;
   background-image: linear-gradient(
     165deg,
-    #f2f6fa 0%,
-    #b8c8dc 48%,
+    #1a2430 0%,
+    #4a6a88 48%,
     #6a849e 100%
   ) !important;
 }
 
 .hh-band--ember .hh-band__name,
 html.hh-page .content .hh-band--ember .hh-band__name {
-  color: #e8c8b0;
+  color: #4a3020;
   background-image: linear-gradient(
     165deg,
-    #fff0e4 0%,
-    #e0b090 48%,
+    #2a1810 0%,
+    #a06038 48%,
     #b46a3c 100%
   ) !important;
 }
 
 .hh-band--moss .hh-band__name,
 html.hh-page .content .hh-band--moss .hh-band__name {
-  color: #c8dcc8;
+  color: #1a3024;
   background-image: linear-gradient(
     165deg,
-    #eef6ee 0%,
-    #a8c8b0 48%,
+    #14241c 0%,
+    #3a7a58 48%,
     #4a8a68 100%
   ) !important;
 }
@@ -1113,19 +1124,19 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
   .hh-hero__title,
   html.hh-page .content .hh-hero__title {
-    color: #e8d9b8;
-    -webkit-text-fill-color: #e8d9b8;
+    color: #8f7348;
+    -webkit-text-fill-color: #8f7348;
     background: none !important;
   }
   .hh-band__name,
   html.hh-page .content .hh-band__name {
-    color: #e8e0d0;
-    -webkit-text-fill-color: #e8e0d0;
+    color: #2a2418;
+    -webkit-text-fill-color: #2a2418;
     background: none !important;
   }
-  .hh-band--ink .hh-band__name { color: #b8c8dc; -webkit-text-fill-color: #b8c8dc; }
-  .hh-band--ember .hh-band__name { color: #e0b090; -webkit-text-fill-color: #e0b090; }
-  .hh-band--moss .hh-band__name { color: #a8c8b0; -webkit-text-fill-color: #a8c8b0; }
+  .hh-band--ink .hh-band__name { color: #2a3848; -webkit-text-fill-color: #2a3848; }
+  .hh-band--ember .hh-band__name { color: #4a3020; -webkit-text-fill-color: #4a3020; }
+  .hh-band--moss .hh-band__name { color: #1a3024; -webkit-text-fill-color: #1a3024; }
 }
 
 .hh-band__en {
@@ -1145,74 +1156,47 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 }
 
 .hh-band__cta {
-  grid-area: cta;
   display: inline-flex;
   align-items: center;
-  align-self: end;
-  gap: 10px;
-  flex-shrink: 0;
-  margin-bottom: 2px;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--bone-dim);
+  color: var(--bone);
   transition: color 0.3s;
 }
 
 .hh-band:hover .hh-band__cta {
-  color: var(--bone);
+  color: var(--bronze);
 }
 
 .hh-band__arrow {
-  font-size: 16px;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  font-size: 15px;
 }
 
-.hh-band:hover .hh-band__arrow {
-  transform: translate(4px, -4px);
-}
-
-@media (min-width: 900px) {
+@media (min-width: 800px) {
   .hh-band__inner {
-    gap: 22px;
-    padding: clamp(32px, 5vh, 56px) clamp(20px, 4vw, 56px);
+    gap: 18px;
+    padding: clamp(32px, 4.5vh, 52px) clamp(20px, 4vw, 56px);
   }
 
   .hh-band__body {
-    grid-template-columns: minmax(0, 1fr) minmax(88px, 0.28fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(24px, 4vw, 56px);
+    align-items: end;
   }
 
-  .hh-band__copy {
-    max-width: min(42em, 70%);
+  .hh-band__aside {
+    align-items: flex-end;
+    text-align: right;
+    justify-content: flex-end;
+    min-width: 6.5em;
+    gap: 10px;
   }
 
-  .hh-band__cta {
-    justify-self: end;
-    margin-right: clamp(8px, 4vw, 48px);
-    margin-bottom: 4px;
-  }
-
-  .hh-band__ghost {
-    right: clamp(24px, 3vw, 56px);
-  }
-}
-
-@media (max-width: 559px) {
-  .hh-band__body {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "copy"
-      "cta";
-  }
-
-  .hh-band__cta {
-    justify-self: start;
-  }
-
-  .hh-band__ghost {
-    font-size: clamp(96px, 40vw, 140px);
-    right: -6px;
+  .hh-band__short {
+    display: block;
   }
 }
 
@@ -1243,13 +1227,23 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   color: var(--bone) !important;
 }
 
+.hh-foot__link span {
+  display: inline-block;
+  margin-left: 2px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hh-foot__link:hover span {
+  transform: translate(2px, -2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hh-bar,
   .hh-hero__index,
   .hh-hero__title,
   .hh-hero__rule,
   .hh-hero__lead,
-  .hh-hero__cta,
+  .hh-hero__actions,
   .hh-hero__stage,
   .hh-reveal,
   .hh-band__wash,

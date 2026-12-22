@@ -7,10 +7,10 @@ module.exports = {
     shouldPrefetch: () => false,
     head: [
         ['link', { rel: 'icon', href: '/favicon.png' }],
-        ['meta', { name: 'theme-color', content: '#0b0b0a' }],
-        // first paint: dark canvas before JS/CSS (avoids white flash)
+        ['meta', { name: 'theme-color', content: '#ebe8e2' }],
+        // first paint: light stone paper before JS/CSS (avoids flash)
         // no Google Fonts — CN access hangs; system stacks only
-        ['style', {}, 'html,body{background:#0b0b0a;margin:0}']
+        ['style', {}, 'html,body{background:#ebe8e2;margin:0}']
     ],
     themeConfig: {
         activeHeaderLinks: true,
