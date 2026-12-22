@@ -535,8 +535,8 @@ html.hh-page .content .hh a {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  padding: 14px clamp(20px, 4vw, 56px) 10px;
+  gap: 10px;
+  padding: 14px clamp(20px, 4vw, 56px) 12px;
   background: linear-gradient(180deg, rgba(11, 11, 10, 0.97) 55%, rgba(11, 11, 10, 0.82) 82%, transparent);
   opacity: 0;
   transform: translateY(-8px);
@@ -825,17 +825,16 @@ html.hh-page .content .hh-hero__title {
   transform: none;
 }
 
-/* —— today: under nav, one quiet line —— */
+/* —— today: under nav, centered like before —— */
 .hh-today {
-  margin: 0;
-  max-width: min(42em, 100%);
+  margin: 0 auto;
+  max-width: min(46em, 100%);
+  padding: 0 8px;
+  text-align: center;
   font-size: 12px;
   line-height: 1.55;
   letter-spacing: 0.04em;
   color: var(--bone-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .hh-today__solar {
@@ -868,9 +867,8 @@ html.hh-page .content .hh-hero__title {
 
 @media (max-width: 640px) {
   .hh-today {
-    white-space: normal;
     font-size: 11px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 }
 
