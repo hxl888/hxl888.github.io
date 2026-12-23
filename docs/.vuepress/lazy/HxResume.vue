@@ -643,9 +643,23 @@ html.hx-resume-page .content .hx,
 .hx *::after {
   box-sizing: border-box;
 }
-.hx a {
+.hx a,
+.hx a:link,
+.hx a:visited,
+.hx a:hover,
+.hx a:focus,
+.hx a:active,
+.hx a:focus-visible,
+.content .hx a,
+.content .hx a:link,
+.content .hx a:visited,
+.content .hx a:hover,
+.content .hx a:focus,
+.content .hx a:active,
+.content .hx a:focus-visible {
   color: inherit;
-  text-decoration: none;
+  text-decoration: none !important;
+  outline: none;
 }
 
 /* beat VuePress .content a color */

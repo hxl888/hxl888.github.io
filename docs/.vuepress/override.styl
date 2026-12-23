@@ -3,12 +3,20 @@ $textColor = #1a1814
 $borderColor = #ddd6c8
 $codeBgColor = #1a1814
 
-/* H5: kill grey tap flash under finger / at bottom of hit targets */
+/* H5: kill grey tap flash + post-tap underline on links */
 html, body
   -webkit-tap-highlight-color transparent
 
 a, button, input, label, summary, [role="button"], .clickable
   -webkit-tap-highlight-color transparent
+
+a, a:link, a:visited, a:hover, a:focus, a:active, a:focus-visible
+  text-decoration none !important
+  outline none
+
+a:focus-visible
+  outline 2px solid rgba(143, 115, 72, 0.45)
+  outline-offset 2px
 
 .navbar
   background-color rgba(250, 248, 243, 0.92)

@@ -543,17 +543,31 @@ html.hh-page .content a {
   background: transparent !important;
 }
 
-html.hh-page .content .hh a {
+html.hh-page .content .hh a,
+html.hh-page .content .hh a:link,
+html.hh-page .content .hh a:visited,
+html.hh-page .content .hh a:hover,
+html.hh-page .content .hh a:focus,
+html.hh-page .content .hh a:active,
+html.hh-page .content .hh a:focus-visible {
   color: inherit !important;
   text-decoration: none !important;
   border: none !important;
   border-bottom: none !important;
+  outline: none;
 }
 
-.hh a {
+.hh a,
+.hh a:link,
+.hh a:visited,
+.hh a:hover,
+.hh a:focus,
+.hh a:active,
+.hh a:focus-visible {
   color: inherit;
-  text-decoration: none;
+  text-decoration: none !important;
   border-bottom: none;
+  outline: none;
 }
 
 .hh-hero__title,
