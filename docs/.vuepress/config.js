@@ -12,11 +12,13 @@ module.exports = {
         // no Google Fonts — CN access hangs; system stacks only
         // :has(.hh) works without waiting for hh-page class (inline script often stripped in VP 0.12)
         ['style', {}, [
-            'html,body{background:#ebe8e2;margin:0}',
-            '.content>.hh{margin-top:0!important;padding-top:0!important}',
-            'body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav{display:none!important}',
-            'body:has(.hh) .page{padding:0!important}',
-            'body:has(.hh) .content{max-width:none!important;padding:0!important;margin:0!important}'
+            'html,body{background:#ebe8e2;margin:0;-webkit-tap-highlight-color:transparent}',
+            'a,button,input,label,[role=button],.clickable{-webkit-tap-highlight-color:transparent}',
+            '.content>.hh,.content>.hx{margin-top:0!important;padding-top:0!important}',
+            'body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav,',
+            'body:has(.hx) .navbar,body:has(.hx) .sidebar,body:has(.hx) .sidebar-button,body:has(.hx) .page-edit,body:has(.hx) .page-nav{display:none!important}',
+            'body:has(.hh) .page,body:has(.hx) .page{padding:0!important}',
+            'body:has(.hh) .content,body:has(.hx) .content{max-width:none!important;padding:0!important;margin:0!important}'
         ].join('')],
         // backup class mark (src script survives VP 0.12 head; inline often dropped)
         ['script', { src: '/hh-boot.js' }]

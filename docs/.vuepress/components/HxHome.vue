@@ -495,6 +495,7 @@ html.hh-page .content .hh,
 }
 
 .hh {
+  -webkit-tap-highlight-color: transparent;
   /* light stone paper — ink text, not void black */
   --bone: #1a1814;
   --bone-dim: #5a554c;
