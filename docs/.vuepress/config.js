@@ -8,9 +8,18 @@ module.exports = {
     head: [
         ['link', { rel: 'icon', href: '/favicon.png' }],
         ['meta', { name: 'theme-color', content: '#ebe8e2' }],
-        // first paint: light stone paper before JS/CSS (avoids flash)
+        // first paint: paper bg + kill VuePress chrome when custom home (.hh) is in SSR HTML
         // no Google Fonts — CN access hangs; system stacks only
-        ['style', {}, 'html,body{background:#ebe8e2;margin:0}']
+        // :has(.hh) works without waiting for hh-page class (inline script often stripped in VP 0.12)
+        ['style', {}, [
+            'html,body{background:#ebe8e2;margin:0}',
+            '.content>.hh{margin-top:0!important;padding-top:0!important}',
+            'body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav{display:none!important}',
+            'body:has(.hh) .page{padding:0!important}',
+            'body:has(.hh) .content{max-width:none!important;padding:0!important;margin:0!important}'
+        ].join('')],
+        // backup class mark (src script survives VP 0.12 head; inline often dropped)
+        ['script', { src: '/hh-boot.js' }]
     ],
     themeConfig: {
         activeHeaderLinks: true,

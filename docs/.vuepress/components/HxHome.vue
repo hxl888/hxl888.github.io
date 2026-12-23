@@ -1,49 +1,34 @@
 <template>
-  <div class="hh" id="hx-home" :class="{ 'is-ready': ready }">
+  <div class="hh" id="hx-home" :class="{ 'is-ready': ready, 'is-h5': isH5 }">
     <div class="hh-veil" aria-hidden="true"></div>
 
     <header class="hh-bar">
       <a class="hh-bar__mark" href="#top" @click.prevent="go('top')">方寸</a>
+      <a
+        v-if="isH5"
+        class="hh-bar__about"
+        href="/pages/resume/myself.html"
+        @click.prevent="goResume"
+      >关于我</a>
     </header>
 
     <section class="hh-hero" id="top">
-      <div class="hh-hero__copy">
-        <p class="hh-hero__index">Studio / Online</p>
-        <div class="hh-hero__today" id="today" aria-label="今日">
-          <p v-if="today.quote" class="hh-hero__epigraph">{{ today.quote }}</p>
-          <p class="hh-hero__date">
-            <span>{{ today.compact }}</span>
-            <template v-if="today.lunar">
-              <span class="hh-hero__date-dot" aria-hidden="true">·</span>
-              <span>{{ today.lunar }}</span>
-            </template>
-          </p>
-        </div>
-        <h1 class="hh-hero__title">
-          可玩在此<br>
-          收于方寸
-        </h1>
-        <p class="hh-hero__rule" aria-hidden="true"></p>
-        <p class="hh-hero__lead">
-          <span>{{ workNames }}</span><br>
-          打开即用，不必多言。
+      <p class="hh-hero__index">Studio / Online</p>
+      <div class="hh-hero__today" id="today" aria-label="今日">
+        <p v-if="today.quote" class="hh-hero__epigraph">{{ today.quote }}</p>
+        <p class="hh-hero__date">
+          <span>{{ today.compact }}</span>
+          <template v-if="today.lunar">
+            <span class="hh-hero__date-dot" aria-hidden="true">·</span>
+            <span>{{ today.lunar }}</span>
+          </template>
         </p>
-        <div class="hh-hero__actions">
-          <a class="hh-hero__cta" href="#works" @click.prevent="go('works')">
-            <span>Browse Works</span>
-            <span class="hh-hero__cta-line" aria-hidden="true"></span>
-          </a>
-          <a
-            class="hh-hero__about"
-            href="/pages/resume/myself.html"
-            @click.prevent="goResume"
-          >
-            <span>关于我</span>
-            <span class="hh-hero__about-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
       </div>
-
+      <h1 class="hh-hero__title">
+        <span class="hh-hero__title-a">可玩在此</span>
+        <br class="hh-hero__title-br" />
+        <span class="hh-hero__title-b">收于方寸</span>
+      </h1>
       <div
         class="hh-hero__stage"
         aria-hidden="true"
@@ -59,11 +44,31 @@
           <p class="hh-hero__year">{{ year }}</p>
         </div>
       </div>
+      <p class="hh-hero__rule" aria-hidden="true"></p>
+      <p class="hh-hero__lead">
+        <span class="hh-hero__lead-names">{{ workNames }}</span>
+        <span class="hh-hero__lead-more">打开即用，不必多言。</span>
+      </p>
+      <div class="hh-hero__actions">
+        <a class="hh-hero__cta" href="#works" @click.prevent="go('works')">
+          <span>{{ isH5 ? '作品' : 'Browse Works' }}</span>
+          <span class="hh-hero__cta-line" aria-hidden="true"></span>
+        </a>
+        <a
+          v-if="!isH5"
+          class="hh-hero__about"
+          href="/pages/resume/myself.html"
+          @click.prevent="goResume"
+        >
+          <span>关于我</span>
+          <span class="hh-hero__about-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
     </section>
 
     <section class="hh-works" id="works" aria-label="作品">
       <div class="hh-works__head hh-reveal">
-        <p class="hh-works__label">Selected Works</p>
+        <p class="hh-works__label">{{ isH5 ? '作品' : 'Selected Works' }}</p>
         <p class="hh-works__count">{{ workCount }}</p>
       </div>
 
@@ -92,7 +97,7 @@
               <div class="hh-band__aside">
                 <span class="hh-band__short" aria-hidden="true">{{ w.short }}</span>
                 <div class="hh-band__cta">
-                  <span class="hh-band__go">Enter</span>
+                  <span class="hh-band__go">{{ isH5 ? '进入' : 'Enter' }}</span>
                   <span class="hh-band__arrow" aria-hidden="true">↗</span>
                 </div>
               </div>
@@ -103,10 +108,10 @@
     </section>
 
     <footer class="hh-foot">
-      <span>© {{ year }} 方寸</span>
+      <span class="hh-foot__copy">© {{ year }} 方寸</span>
       <a class="hh-foot__link" href="/pages/resume/myself.html" @click.prevent="goResume">关于我 <span aria-hidden="true">↗</span></a>
-      <a href="mailto:2653586693@qq.com">2653586693@qq.com</a>
-      <a href="#top" @click.prevent="go('top')">Top</a>
+      <a class="hh-foot__mail" href="mailto:2653586693@qq.com">2653586693@qq.com</a>
+      <a class="hh-foot__top" href="#top" @click.prevent="go('top')">Top</a>
     </footer>
   </div>
 </template>
@@ -290,6 +295,7 @@ export default {
     return {
       year: new Date().getFullYear(),
       ready: false,
+      isH5: false,
       stageX: 0,
       stageY: 0,
       works: [
@@ -347,6 +353,7 @@ export default {
   },
   mounted () {
     document.documentElement.classList.add('hh-page')
+    this.bindH5()
     requestAnimationFrame(() => {
       this.ready = true
     })
@@ -357,6 +364,11 @@ export default {
   },
   beforeDestroy () {
     document.documentElement.classList.remove('hh-page')
+    if (this._mq) {
+      if (this._mq.removeEventListener) this._mq.removeEventListener('change', this._onMq)
+      else this._mq.removeListener(this._onMq)
+      this._mq = null
+    }
     if (this._io) {
       this._io.disconnect()
       this._io = null
@@ -366,10 +378,26 @@ export default {
     pad (n) {
       return n < 10 ? '0' + n : String(n)
     },
+    bindH5 () {
+      if (typeof window === 'undefined' || !window.matchMedia) return
+      var self = this
+      this._mq = window.matchMedia('(max-width: 720px)')
+      this._onMq = function () {
+        self.isH5 = self._mq.matches
+        if (self.isH5) {
+          self.stageX = 0
+          self.stageY = 0
+        }
+      }
+      this._onMq()
+      if (this._mq.addEventListener) this._mq.addEventListener('change', this._onMq)
+      else this._mq.addListener(this._onMq)
+    },
     go (id, push) {
       const el = document.getElementById(id === 'top' ? 'top' : id)
       if (!el) return
-      const top = el.getBoundingClientRect().top + window.pageYOffset - 88
+      const offset = this.isH5 ? 48 : 56
+      const top = el.getBoundingClientRect().top + window.pageYOffset - offset
       window.scrollTo({ top, behavior: 'smooth' })
       if (push !== false) {
         history.replaceState(null, '', id === 'top' ? '#' : '#' + id)
@@ -385,6 +413,7 @@ export default {
       }
     },
     onStageMove (e) {
+      if (this.isH5) return
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       const rect = e.currentTarget.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
@@ -433,23 +462,36 @@ html.hh-page .page-nav,
 html.hh-page .home .hero,
 html.hh-page .home .features,
 html.hh-page .home .footer,
-html.hh-page .navbar {
+html.hh-page .navbar,
+body:has(.hh) .sidebar,
+body:has(.hh) .sidebar-button,
+body:has(.hh) .page-edit,
+body:has(.hh) .page-nav,
+body:has(.hh) .navbar {
   display: none !important;
 }
 
-html.hh-page .page {
-  padding-left: 0 !important;
+/* kill VuePress navbar offset — otherwise custom bar sits ~3.6rem down */
+/* .hh / :has(.hh) also match SSR first paint before hh-page class */
+html.hh-page .page,
+body:has(.hh) .page {
+  padding: 0 !important;
 }
 
 html.hh-page .content:not(.custom),
-html.hh-page .content {
+html.hh-page .content,
+body:has(.hh) .content {
   max-width: none !important;
   padding: 0 !important;
   margin: 0 !important;
 }
 
-html.hh-page .content > :first-child {
+html.hh-page .content > :first-child,
+html.hh-page .content .hh,
+.content > .hh,
+.content .hh {
   margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 
 .hh {
@@ -534,7 +576,8 @@ html.hh-page .content .hh a {
     linear-gradient(180deg, #f2efe9 0%, #ebe8e2 48%, #e4e0d8 100%);
 }
 
-.hh > *:not(.hh-veil) {
+/* exclude .hh-bar — a blanket position:relative kills sticky */
+.hh > *:not(.hh-veil):not(.hh-bar) {
   position: relative;
   z-index: 1;
 }
@@ -546,7 +589,7 @@ html.hh-page .content .hh a {
   z-index: 30;
   display: flex;
   align-items: center;
-  padding: 16px clamp(20px, 4vw, 56px) 10px;
+  padding: 12px clamp(20px, 4vw, 56px) 8px;
   background: linear-gradient(180deg, rgba(235, 232, 226, 0.96) 55%, rgba(235, 232, 226, 0.78) 82%, transparent);
   opacity: 0;
   transform: translateY(-8px);
@@ -565,25 +608,58 @@ html.hh-page .content .hh a {
   color: var(--bone) !important;
 }
 
-/* —— hero: left copy | right monument (matches design) —— */
+.hh-bar__about {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--bronze) !important;
+}
+
+.hh-hero__title-br {
+  display: none;
+}
+
+.hh-hero__lead-names {
+  display: inline;
+}
+
+.hh-hero__lead-more {
+  display: inline;
+}
+
+.hh-hero__lead-more::before {
+  content: " ";
+}
+
+/* —— hero: named areas — desk left text / right monument; H5 reflows —— */
 .hh-hero,
 html.hh-page .content .hh-hero {
   display: grid !important;
   grid-template-columns: minmax(0, 1.05fr) minmax(240px, 0.9fr);
+  grid-template-areas:
+    "index stage"
+    "today stage"
+    "title stage"
+    "rule stage"
+    "lead stage"
+    "actions stage";
   align-items: center;
-  gap: clamp(20px, 3vw, 40px);
+  column-gap: clamp(20px, 3vw, 40px);
+  row-gap: 0;
   max-width: 1400px;
   margin: 0 auto;
-  /* content-sized: no 72vh min-height — that left empty bands above/below */
   min-height: 0;
   padding: 8px clamp(20px, 4vw, 56px) 20px;
 }
 
-.hh-hero__copy {
-  position: relative;
-  z-index: 2;
-  max-width: 34em;
-}
+.hh-hero__index { grid-area: index; }
+.hh-hero__today { grid-area: today; }
+.hh-hero__title { grid-area: title; }
+.hh-hero__stage { grid-area: stage; }
+.hh-hero__rule { grid-area: rule; }
+.hh-hero__lead { grid-area: lead; }
+.hh-hero__actions { grid-area: actions; }
 
 .hh-hero__index,
 .hh-hero__today,
@@ -607,6 +683,7 @@ html.hh-page .content .hh-hero {
 
 .hh-hero__index {
   margin: 0 0 10px;
+  max-width: 34em;
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.22em;
@@ -614,7 +691,6 @@ html.hh-page .content .hh-hero {
   color: var(--mute);
 }
 
-/* today as hero epigraph — not a sticky status strip */
 .hh-hero__today {
   margin: 0 0 16px;
   max-width: 22em;
@@ -646,19 +722,10 @@ html.hh-page .content .hh-hero {
   opacity: 0.5;
 }
 
-@media (max-width: 640px) {
-  .hh-hero__epigraph {
-    font-size: 15px;
-  }
-
-  .hh-hero__date {
-    font-size: 12px;
-  }
-}
-
 .hh-hero__title,
 html.hh-page .content .hh-hero__title {
   margin: 0;
+  max-width: 34em;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(32px, 4.8vw, 64px);
@@ -761,6 +828,7 @@ html.hh-page .content .hh .hh-hero__about:hover {
   max-width: min(420px, 38vw);
   margin-left: auto;
   justify-self: end;
+  align-self: center;
   pointer-events: auto;
 }
 
@@ -850,25 +918,6 @@ html.hh-page .content .hh .hh-hero__about:hover {
   font-size: 11px;
   letter-spacing: 0.2em;
   color: var(--mute);
-}
-
-@media (max-width: 720px) {
-  .hh-hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    gap: 16px;
-    padding: 4px clamp(20px, 4vw, 56px) 16px;
-  }
-
-  .hh-hero__copy {
-    max-width: none;
-  }
-
-  .hh-hero__stage {
-    max-width: 280px;
-    margin: 0 auto;
-    justify-self: center;
-  }
 }
 
 /* —— reveal —— */
@@ -1256,6 +1305,294 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   html.hh-page,
   html.hh-page body {
     scroll-behavior: auto;
+  }
+}
+
+/*
+ * H5 structure (not font-only):
+ * bar brand+关于我 · hero 日签+标题旁碑 · works 列表行 · foot 两行
+ */
+@media (max-width: 720px) {
+  .hh {
+    --h5-x: 18px;
+    --h5-brand: 18px;
+    --h5-quote: 14px;
+    --h5-meta: 11px;
+    --h5-title: 28px;
+    --h5-lead: 13px;
+    --h5-work: 20px;
+    --h5-body: 12px;
+    --h5-stage: 88px;
+  }
+
+  .hh-bar {
+    justify-content: space-between;
+    padding: 10px var(--h5-x) 4px;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+
+  .hh-bar__mark {
+    font-size: var(--h5-brand) !important;
+    letter-spacing: 0.22em;
+  }
+
+  .hh-bar__about {
+    font-size: 11px !important;
+    letter-spacing: 0.12em;
+    padding: 6px 0 6px 12px;
+  }
+
+  .hh-hero,
+  html.hh-page .content .hh-hero {
+    grid-template-columns: minmax(0, 1fr) var(--h5-stage) !important;
+    grid-template-areas:
+      "today today"
+      "title stage"
+      "rule rule"
+      "lead lead"
+      "actions actions" !important;
+    align-items: start;
+    column-gap: 12px;
+    padding: 4px var(--h5-x) 10px;
+  }
+
+  .hh-hero__index {
+    display: none !important;
+  }
+
+  .hh-hero__today {
+    margin: 0 0 8px;
+    max-width: none;
+  }
+
+  .hh-hero__epigraph {
+    font-size: var(--h5-quote) !important;
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+  }
+
+  .hh-hero__date {
+    margin-top: 3px;
+    font-size: var(--h5-meta) !important;
+    line-height: 1.35;
+  }
+
+  .hh-hero__title,
+  html.hh-page .content .hh-hero__title {
+    max-width: none;
+    font-size: var(--h5-title) !important;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    align-self: center;
+  }
+
+  .hh-hero__title-br {
+    display: block;
+  }
+
+  .hh-hero__title-a,
+  .hh-hero__title-b {
+    display: block;
+  }
+
+  .hh-hero__stage {
+    width: var(--h5-stage) !important;
+    max-width: var(--h5-stage) !important;
+    margin: 0;
+    justify-self: end;
+    align-self: center;
+    pointer-events: none;
+  }
+
+  .hh-hero__stage-inner {
+    aspect-ratio: 1 / 1;
+  }
+
+  .hh-hero__cun {
+    font-size: 42px !important;
+  }
+
+  .hh-hero__fang {
+    top: 12%;
+    left: 12%;
+    font-size: 12px !important;
+  }
+
+  .hh-hero__year {
+    font-size: 8px !important;
+  }
+
+  .hh-hero__frame span {
+    width: 11px;
+    height: 11px;
+  }
+
+  .hh-hero__rule {
+    width: 36px;
+    margin-top: 8px;
+  }
+
+  .hh-hero__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    max-width: none;
+    font-size: var(--h5-lead) !important;
+    line-height: 1.5;
+  }
+
+  .hh-hero__lead-names {
+    display: block;
+    color: var(--bone);
+    letter-spacing: 0.06em;
+  }
+
+  .hh-hero__lead-more {
+    display: block;
+    color: var(--mute);
+  }
+
+  .hh-hero__lead-more::before {
+    content: none;
+  }
+
+  .hh-hero__actions {
+    margin-top: 12px;
+    gap: 0;
+  }
+
+  .hh-hero__cta {
+    font-size: 11px !important;
+    letter-spacing: 0.16em;
+  }
+
+  .hh-hero__cta-line {
+    width: 40px;
+  }
+
+  /* works = compact list rows, not desktop poster bands */
+  .hh-works__head {
+    padding: 2px var(--h5-x) 8px;
+  }
+
+  .hh-works__head::before {
+    left: var(--h5-x);
+    width: 32px;
+  }
+
+  .hh-works__label,
+  .hh-works__count {
+    font-size: 10px !important;
+    letter-spacing: 0.14em;
+  }
+
+  .hh-band {
+    contain-intrinsic-size: auto 120px;
+  }
+
+  .hh-band__rail::before {
+    width: 2px;
+  }
+
+  .hh-band__wash {
+    opacity: 0.55;
+  }
+
+  .hh-band__inner {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px var(--h5-x) !important;
+  }
+
+  .hh-band__meta {
+    gap: 6px;
+  }
+
+  .hh-band__body {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hh-band__copy {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .hh-band__aside {
+    flex-shrink: 0;
+    align-items: flex-end;
+  }
+
+  .hh-band__short {
+    display: none !important;
+  }
+
+  .hh-band__num {
+    font-size: 13px !important;
+  }
+
+  .hh-band__slash,
+  .hh-band__tag {
+    font-size: 10px !important;
+  }
+
+  .hh-band__name,
+  html.hh-page .content .hh-band__name {
+    font-size: var(--h5-work) !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.2 !important;
+  }
+
+  .hh-band__en {
+    display: none !important;
+  }
+
+  .hh-band__desc {
+    margin-top: 4px !important;
+    font-size: var(--h5-body) !important;
+    line-height: 1.45 !important;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .hh-band__cta {
+    margin-top: 0;
+    padding: 10px 2px 10px 8px;
+    font-size: 10px !important;
+    letter-spacing: 0.12em;
+  }
+
+  .hh-band__arrow {
+    font-size: 13px;
+  }
+
+  .hh-foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+    font-size: 10px !important;
+    padding: 16px var(--h5-x) max(28px, env(safe-area-inset-bottom));
+  }
+
+  .hh-foot__link {
+    display: none !important;
+  }
+
+  .hh-foot__mail {
+    grid-column: 1 / -1;
+    justify-self: start;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    opacity: 0.85;
   }
 }
 </style>
