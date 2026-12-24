@@ -68,7 +68,7 @@
     <section class="hh-works" id="works" aria-label="作品">
       <div class="hh-works__head hh-reveal">
         <p class="hh-works__label">{{ isH5 ? '作品' : 'Selected Works' }}</p>
-        <p class="hh-works__count">{{ workCount }}</p>
+        <p v-if="!isH5" class="hh-works__count">{{ workCount }}</p>
       </div>
 
       <a
@@ -111,26 +111,20 @@
     </section>
 
     <footer class="hh-foot">
-      <p
-        v-if="visit.enabled && !visit.failed"
-        class="hh-foot__visit"
-        aria-label="访问统计"
-      >
-        <span>本站访客 <span class="hh-foot__visit-num">{{ formatVisit(visit.uv) }}</span></span>
-        <span class="hh-foot__visit-sep" aria-hidden="true">·</span>
-        <span>累计访问 <span class="hh-foot__visit-num">{{ formatVisit(visit.pv) }}</span></span>
-      </p>
-      <div class="hh-foot__meta">
+      <p class="hh-foot__line">
+        <template v-if="visit.enabled && !visit.failed">
+          <span>访客 <span class="hh-foot__num">{{ formatVisit(visit.uv) }}</span></span>
+          <span class="hh-foot__sep" aria-hidden="true">·</span>
+          <span>访问 <span class="hh-foot__num">{{ formatVisit(visit.pv) }}</span></span>
+          <span class="hh-foot__sep" aria-hidden="true">·</span>
+        </template>
         <span class="hh-foot__copy">© {{ year }} 方寸</span>
-        <div class="hh-foot__actions">
-          <a
-            class="hh-foot__link"
-            href="/pages/resume/myself.html"
-            @click.prevent="goResume"
-          >关于我 <span aria-hidden="true">↗</span></a>
-          <a class="hh-foot__top" href="#top" @click.prevent="go('top')">回顶</a>
-        </div>
-      </div>
+      </p>
+      <a
+        class="hh-foot__link"
+        href="/pages/resume/myself.html"
+        @click.prevent="goResume"
+      >关于我 <span aria-hidden="true">↗</span></a>
     </footer>
   </div>
 </template>
@@ -1441,71 +1435,44 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 
 .hh-foot {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 20px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 22px clamp(20px, 4vw, 56px) 36px;
+  padding: 18px clamp(20px, 4vw, 56px) 32px;
   border-top: none;
-  position: relative;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--mute);
 }
 
-/* 短分割线，与 Works 头同气质 */
-.hh-foot::before {
-  content: "";
-  position: absolute;
-  left: clamp(20px, 4vw, 56px);
-  top: 0;
-  width: 40px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(196, 165, 116, 0.55), transparent);
-}
-
-.hh-foot__visit {
+/* 统计 + © 强制同一行，不折 */
+.hh-foot__line {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  display: block;
   line-height: 1.4;
-  color: var(--mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
-.hh-foot__visit-num {
+.hh-foot__num {
   color: var(--bronze);
   font-variant-numeric: tabular-nums;
-  margin-left: 0.2em;
+  margin-left: 0.12em;
 }
 
-.hh-foot__visit-sep {
-  margin: 0 0.5em;
+.hh-foot__sep {
+  margin: 0 0.4em;
   opacity: 0.45;
 }
 
-.hh-foot__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
 .hh-foot__copy {
-  letter-spacing: 0.12em;
-}
-
-.hh-foot__actions {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-left: auto;
-}
-
-.hh-foot__top {
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
 }
 
 .content .hh .hh-foot a,
@@ -1516,6 +1483,11 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 .content .hh .hh-foot a:hover,
 .hh .hh-foot a:hover {
   color: var(--bone) !important;
+}
+
+.hh-foot__link {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .hh-foot__link span {
@@ -1554,13 +1526,39 @@ html.hh-page .content .hh-band--moss .hh-band__name {
  * H5 Draft D — 碑居中 → 日签/标题 → 色卡作品（印记 + 一句 + 水印）
  */
 @media (max-width: 720px) {
+  /* 高度链 100%：html → body → #app → page → content → .hh */
   html.hh-page,
   html.hh-page body,
+  body:has(.hh) {
+    height: 100%;
+    min-height: 100%;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  html.hh-page #app,
+  html.hh-page .theme-container,
   html.hh-page .page,
   html.hh-page .content,
+  body:has(.hh) #app,
+  body:has(.hh) .theme-container,
   body:has(.hh) .page,
   body:has(.hh) .content {
-    min-height: 100%;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  html.hh-page .content > .hh,
+  body:has(.hh) .content > .hh,
+  .content > .hh {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
   }
 
   .hh {
@@ -1571,11 +1569,14 @@ html.hh-page .content .hh-band--moss .hh-band__name {
     --h5-title: 20px;
     --h5-lead: 11px;
     --h5-work: 18px;
-    /* 整页一列撑满视口，作品三卡均分剩余高度（对齐设计稿 phone） */
-    min-height: 100vh;
+    /* 一屏满高：顶栏+hero 定高，作品区吃掉剩余，页脚贴底 */
+    height: 100%;
+    min-height: 100%;
     min-height: 100dvh;
+    max-height: 100dvh;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .hh-reveal {
@@ -1585,19 +1586,26 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   .hh-bar {
     flex-shrink: 0;
     justify-content: space-between;
-    padding: 12px var(--h5-x) 2px;
-    padding-top: max(12px, env(safe-area-inset-top));
+    align-items: center;
+    /* 安全区只加在顶；内容区上下同高，字垂直居中 */
+    padding: 0 var(--h5-x);
+    padding-top: env(safe-area-inset-top, 0px);
+    min-height: calc(40px + env(safe-area-inset-top, 0px));
+    background: rgba(235, 232, 226, 0.96);
   }
 
   .hh-bar__mark {
     font-size: var(--h5-brand) !important;
-    letter-spacing: 0.26em;
+    letter-spacing: 0.22em;
+    line-height: 1;
+    padding: 10px 0;
   }
 
   .hh-bar__about {
     font-size: 11px !important;
     letter-spacing: 0.1em;
-    padding: 6px 0 6px 10px;
+    line-height: 1;
+    padding: 10px 0 10px 12px;
   }
 
   .hh-hero,
@@ -1633,7 +1641,7 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 
   .hh-hero__stage-inner {
     aspect-ratio: auto;
-    height: 118px;
+    height: 96px;
   }
 
   .hh-hero__stage-inner::before {
@@ -1641,7 +1649,7 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   }
 
   .hh-hero__cun {
-    font-size: 76px !important;
+    font-size: 64px !important;
   }
 
   .hh-hero__fang {
@@ -1740,20 +1748,21 @@ html.hh-page .content .hh-band--moss .hh-band__name {
     opacity: 1;
   }
 
-  /* works — Draft D：三卡均分余高；印 | 文案 | 进入↗ 同行居中 */
+  /* works — 吃掉剩余高度，三卡均分（设计稿 phone 满屏） */
   .hh-works {
-    flex: 1 1 auto;
-    margin-top: 12px;
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: 8px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 0 calc(var(--h5-x) - 2px) 8px;
-    min-height: 0;
+    padding: 0 calc(var(--h5-x) - 2px) 0;
   }
 
   .hh-works__head {
     flex-shrink: 0;
-    padding: 0 4px 2px;
+    justify-content: flex-start;
+    padding: 0 4px 4px;
     max-width: none;
   }
 
@@ -1761,27 +1770,28 @@ html.hh-page .content .hh-band--moss .hh-band__name {
     display: none;
   }
 
-  .hh-works__label,
-  .hh-works__count {
+  .hh-works__label {
     font-size: 10px !important;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
   }
 
   .hh-band {
     flex: 1 1 0;
+    min-height: 0;
     display: flex;
-    contain-intrinsic-size: auto 96px;
+    contain-intrinsic-size: none;
+    content-visibility: visible;
     border-top: none;
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid rgba(26, 24, 20, 0.06);
-    min-height: 0;
   }
 
   .hh-band__rail {
-    flex: 1;
+    flex: 1 1 auto;
     display: flex;
     width: 100%;
+    min-height: 0;
     max-width: none;
     margin: 0;
   }
@@ -1813,16 +1823,16 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   }
 
   .hh-band__inner {
-    flex: 1;
+    flex: 1 1 auto;
     width: 100%;
+    min-height: 0;
     display: grid !important;
     grid-template-columns: 52px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
-    padding: 12px 14px 12px 10px !important;
+    padding: 10px 14px 10px 10px !important;
     position: relative;
     overflow: hidden;
-    min-height: 72px;
   }
 
   .hh-band__seal {
@@ -1967,36 +1977,24 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   .hh-band--moss .hh-band__mark { color: #3a7a58; }
 
   .hh-foot {
-    flex-shrink: 0;
-    gap: 8px;
+    flex: 0 0 auto;
+    justify-content: center;
     font-size: 10px !important;
-    padding: 14px var(--h5-x) max(20px, env(safe-area-inset-bottom));
+    letter-spacing: 0.02em;
+    padding: 10px var(--h5-x) max(14px, env(safe-area-inset-bottom));
+    border-top: none;
   }
 
-  .hh-foot::before {
-    left: var(--h5-x);
-    width: 24px;
-  }
-
-  .hh-foot__visit {
-    font-size: 11px;
-    letter-spacing: 0.04em;
-  }
-
-  .hh-foot__meta {
-    gap: 8px 12px;
-  }
-
-  .hh-foot__actions {
-    gap: 0;
+  .hh-foot__line {
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
   .hh-foot__link {
     display: none !important;
-  }
-
-  .hh-foot__top {
-    letter-spacing: 0.12em;
   }
 }
 </style>
