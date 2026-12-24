@@ -49,13 +49,12 @@
         <span class="hh-hero__lead-names">{{ workNames }}</span>
         <span class="hh-hero__lead-more">打开即用，不必多言。</span>
       </p>
-      <div class="hh-hero__actions">
+      <div v-if="!isH5" class="hh-hero__actions">
         <a class="hh-hero__cta" href="#works" @click.prevent="go('works')">
-          <span>{{ isH5 ? '作品' : 'Browse Works' }}</span>
+          <span>Browse Works</span>
           <span class="hh-hero__cta-line" aria-hidden="true"></span>
         </a>
         <a
-          v-if="!isH5"
           class="hh-hero__about"
           href="/pages/resume/myself.html"
           @click.prevent="goResume"
@@ -83,6 +82,9 @@
         <div class="hh-band__rail">
           <div class="hh-band__wash" aria-hidden="true"></div>
           <div class="hh-band__inner">
+            <span class="hh-band__seal" aria-hidden="true">
+              <small>{{ pad(i + 1) }}</small>{{ w.seal }}
+            </span>
             <div class="hh-band__meta">
               <span class="hh-band__num">{{ pad(i + 1) }}</span>
               <span class="hh-band__slash" aria-hidden="true">/</span>
@@ -91,8 +93,8 @@
             <div class="hh-band__body">
               <div class="hh-band__copy">
                 <h2 class="hh-band__name">{{ w.name }}</h2>
-                <p class="hh-band__en">{{ w.en }}</p>
-                <p class="hh-band__desc">{{ w.desc }}</p>
+                <p class="hh-band__en">{{ isH5 ? w.h5En : w.en }}</p>
+                <p class="hh-band__desc">{{ isH5 ? w.h5Desc : w.desc }}</p>
               </div>
               <div class="hh-band__aside">
                 <span class="hh-band__short" aria-hidden="true">{{ w.short }}</span>
@@ -102,16 +104,33 @@
                 </div>
               </div>
             </div>
+            <span class="hh-band__mark" aria-hidden="true">{{ w.mark }}</span>
           </div>
         </div>
       </a>
     </section>
 
     <footer class="hh-foot">
-      <span class="hh-foot__copy">© {{ year }} 方寸</span>
-      <a class="hh-foot__link" href="/pages/resume/myself.html" @click.prevent="goResume">关于我 <span aria-hidden="true">↗</span></a>
-      <a class="hh-foot__mail" href="mailto:2653586693@qq.com">2653586693@qq.com</a>
-      <a class="hh-foot__top" href="#top" @click.prevent="go('top')">Top</a>
+      <p
+        v-if="visit.enabled && !visit.failed"
+        class="hh-foot__visit"
+        aria-label="访问统计"
+      >
+        <span>本站访客 <span class="hh-foot__visit-num">{{ formatVisit(visit.uv) }}</span></span>
+        <span class="hh-foot__visit-sep" aria-hidden="true">·</span>
+        <span>累计访问 <span class="hh-foot__visit-num">{{ formatVisit(visit.pv) }}</span></span>
+      </p>
+      <div class="hh-foot__meta">
+        <span class="hh-foot__copy">© {{ year }} 方寸</span>
+        <div class="hh-foot__actions">
+          <a
+            class="hh-foot__link"
+            href="/pages/resume/myself.html"
+            @click.prevent="goResume"
+          >关于我 <span aria-hidden="true">↗</span></a>
+          <a class="hh-foot__top" href="#top" @click.prevent="go('top')">回顶</a>
+        </div>
+      </div>
     </footer>
   </div>
 </template>
@@ -302,31 +321,49 @@ export default {
         {
           name: '紫微斗数',
           short: '经盘',
+          seal: '经',
+          mark: '术',
           en: 'Jingpan · Almanac Lab',
+          h5En: 'Jingpan · Almanac',
           tag: '术数',
           tone: 'ink',
           href: '/jingpan/',
-          desc: '古籍对照排盘。斗数、罗盘、老黄历、纳音与六壬 —— 只取底本，不编白话断语。'
+          desc: '古籍对照排盘。斗数、罗盘、老黄历、纳音与六壬 —— 只取底本，不编白话断语。',
+          h5Desc: '古籍对照排盘，只取底本'
         },
         {
           name: '发泄片刻',
           short: '片刻',
+          seal: '片',
+          mark: '息',
           en: 'Pianke · Breath Room',
+          h5En: 'Pianke · Breath',
           tag: '减压',
           tone: 'ember',
           href: '/pianke/',
-          desc: '声景混音、呼吸灯、指尖发泄。留一页空白，喘口气再继续。'
+          desc: '声景混音、呼吸灯、指尖发泄。留一页空白，喘口气再继续。',
+          h5Desc: '声景、呼吸灯，喘口气'
         },
         {
           name: '音域',
           short: '音域',
+          seal: '音',
+          mark: '乐',
           en: 'Yinyue · Instruments',
+          h5En: 'Yinyue · Studio',
           tag: '乐器',
           tone: 'moss',
           href: '/yinyue/',
-          desc: '浏览器里的乐器工作室。钢琴、鼓组、吉他、贝斯、小提琴，采样即弹。'
+          desc: '浏览器里的乐器工作室。钢琴、鼓组、吉他、贝斯、小提琴，采样即弹。',
+          h5Desc: '钢琴鼓组吉他，采样即弹'
         }
       ],
+      visit: {
+        enabled: false,
+        failed: false,
+        uv: null,
+        pv: null
+      },
       _io: null
     }
   },
@@ -354,6 +391,7 @@ export default {
   mounted () {
     document.documentElement.classList.add('hh-page')
     this.bindH5()
+    this.bindVisitCount()
     requestAnimationFrame(() => {
       this.ready = true
     })
@@ -377,6 +415,105 @@ export default {
   methods: {
     pad (n) {
       return n < 10 ? '0' + n : String(n)
+    },
+    formatVisit (n) {
+      if (n == null) return '—'
+      return Number(n).toLocaleString('zh-Hans')
+    },
+    /* Vercount：虚拟 host 独立桶，不与 jingpan / pianke 同域串数 */
+    isVisitCountHost () {
+      if (typeof location === 'undefined') return false
+      var host = location.hostname
+      if (!host) return false
+      if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return false
+      if (host.endsWith('.local')) return false
+      return location.protocol === 'http:' || location.protocol === 'https:'
+    },
+    visitStatsUrl () {
+      var path = location.pathname || '/'
+      return 'https://fangcun.hxl888.stats' + path + (location.search || '')
+    },
+    visitCacheKey () {
+      return 'hx_visit_count_' + ((location && location.host) || 'unknown')
+    },
+    visitCookieName () {
+      var host = (location && location.host) || 'unknown-host'
+      return 'hx_vercount_uv_' + host.replace(/[^a-zA-Z0-9_-]/g, '_')
+    },
+    parseVisitPayload (raw) {
+      if (!raw || typeof raw !== 'object') return null
+      var data = (raw.status === 'success' || raw.status === 'error')
+        ? (raw.data || {})
+        : raw
+      if (!data || typeof data !== 'object') return null
+      if (data.site_pv == null && data.site_uv == null) return null
+      var sitePv = Number(data.site_pv)
+      var siteUv = Number(data.site_uv)
+      return {
+        sitePv: Number.isFinite(sitePv) ? sitePv : 0,
+        siteUv: Number.isFinite(siteUv) ? siteUv : 0
+      }
+    },
+    applyVisit (v) {
+      if (!v) return
+      this.visit.uv = v.siteUv
+      this.visit.pv = v.sitePv
+      this.visit.failed = false
+    },
+    bindVisitCount () {
+      var self = this
+      if (!this.isVisitCountHost()) {
+        this.visit.enabled = false
+        this.visit.failed = true
+        return
+      }
+      this.visit.enabled = true
+      try {
+        localStorage.removeItem('visitorCountData')
+        var cached = localStorage.getItem(this.visitCacheKey())
+        if (cached) {
+          var parsed = this.parseVisitPayload(JSON.parse(cached))
+          if (parsed) this.applyVisit(parsed)
+        }
+      } catch (e) { /* ignore */ }
+
+      var cookie = this.visitCookieName()
+      var isNewUv = !document.cookie.split('; ').some(function (c) {
+        return c.indexOf(cookie + '=') === 0
+      })
+      if (isNewUv) {
+        document.cookie = cookie + '=1; path=/; max-age=31536000; samesite=lax'
+      }
+
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+      var timer = window.setTimeout(function () {
+        if (ctrl) ctrl.abort()
+      }, 5000)
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: this.visitStatsUrl(), isNewUv: isNewUv }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status)
+        return res.json()
+      }).then(function (json) {
+        var v = self.parseVisitPayload(json)
+        if (!v) throw new Error('bad payload')
+        self.applyVisit(v)
+        try {
+          localStorage.setItem(self.visitCacheKey(), JSON.stringify({
+            site_pv: v.sitePv,
+            site_uv: v.siteUv
+          }))
+        } catch (e) { /* ignore */ }
+      }).catch(function () {
+        if (self.visit.uv == null) self.visit.failed = true
+      }).then(function () {
+        window.clearTimeout(timer)
+      }, function () {
+        window.clearTimeout(timer)
+      })
     },
     bindH5 () {
       if (typeof window === 'undefined' || !window.matchMedia) return
@@ -495,7 +632,7 @@ html.hh-page .content .hh,
 }
 
 .hh {
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   /* light stone paper — ink text, not void black */
   --bone: #1a1814;
   --bone-dim: #5a554c;
@@ -746,18 +883,49 @@ html.hh-page .content .hh-hero__title {
   font-size: clamp(32px, 4.8vw, 64px);
   line-height: 1.14;
   letter-spacing: 0.06em;
+  color: #8f7348;
+  background: none !important;
+  -webkit-text-fill-color: currentColor;
+  border: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+/* foil on each line — avoid whole-h1 vertical clip (H5 two-line looks split + fake rule) */
+.hh-hero__title-a,
+.hh-hero__title-b {
   color: #6a5430;
-  background-color: transparent !important;
+  background-color: transparent;
   background-image: linear-gradient(
-    165deg,
+    105deg,
     #3a3020 0%,
-    #8f7348 38%,
-    #c4a06a 72%,
+    #8f7348 42%,
+    #c4a06a 78%,
+    #a88858 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  border: none !important;
+  text-decoration: none !important;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+html.hh-page .content .hh-hero__title-a,
+html.hh-page .content .hh-hero__title-b {
+  background-image: linear-gradient(
+    105deg,
+    #3a3020 0%,
+    #8f7348 42%,
+    #c4a06a 78%,
     #a88858 100%
   ) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent;
+  border: none !important;
 }
 
 .hh-hero__rule {
@@ -1115,6 +1283,11 @@ html.hh-page .content .hh .hh-hero__about:hover {
   gap: 8px;
 }
 
+.hh-band__seal,
+.hh-band__mark {
+  display: none;
+}
+
 .hh-band__short {
   display: none;
   font-family: var(--font-display);
@@ -1187,7 +1360,9 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
   .hh-hero__title,
-  html.hh-page .content .hh-hero__title {
+  html.hh-page .content .hh-hero__title,
+  .hh-hero__title-a,
+  .hh-hero__title-b {
     color: #8f7348;
     -webkit-text-fill-color: #8f7348;
     background: none !important;
@@ -1266,19 +1441,71 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 
 .hh-foot {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 20px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 28px clamp(20px, 4vw, 56px) 40px;
-  border-top: 1px solid var(--line);
+  padding: 22px clamp(20px, 4vw, 56px) 36px;
+  border-top: none;
+  position: relative;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--mute);
+}
+
+/* 短分割线，与 Works 头同气质 */
+.hh-foot::before {
+  content: "";
+  position: absolute;
+  left: clamp(20px, 4vw, 56px);
+  top: 0;
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(196, 165, 116, 0.55), transparent);
+}
+
+.hh-foot__visit {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+.hh-foot__visit-num {
+  color: var(--bronze);
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.2em;
+}
+
+.hh-foot__visit-sep {
+  margin: 0 0.5em;
+  opacity: 0.45;
+}
+
+.hh-foot__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.hh-foot__copy {
+  letter-spacing: 0.12em;
+}
+
+.hh-foot__actions {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.hh-foot__top {
+  letter-spacing: 0.14em;
 }
 
 .content .hh .hh-foot a,
@@ -1324,176 +1551,214 @@ html.hh-page .content .hh-band--moss .hh-band__name {
 }
 
 /*
- * H5 structure (not font-only):
- * bar brand+关于我 · hero 日签+标题旁碑 · works 列表行 · foot 两行
+ * H5 Draft D — 碑居中 → 日签/标题 → 色卡作品（印记 + 一句 + 水印）
  */
 @media (max-width: 720px) {
+  html.hh-page,
+  html.hh-page body,
+  html.hh-page .page,
+  html.hh-page .content,
+  body:has(.hh) .page,
+  body:has(.hh) .content {
+    min-height: 100%;
+  }
+
   .hh {
-    --h5-x: 18px;
-    --h5-brand: 18px;
-    --h5-quote: 14px;
-    --h5-meta: 11px;
-    --h5-title: 28px;
-    --h5-lead: 13px;
-    --h5-work: 20px;
-    --h5-body: 12px;
-    --h5-stage: 88px;
+    --h5-x: 16px;
+    --h5-brand: 16px;
+    --h5-quote: 13px;
+    --h5-meta: 10px;
+    --h5-title: 20px;
+    --h5-lead: 11px;
+    --h5-work: 18px;
+    /* 整页一列撑满视口，作品三卡均分剩余高度（对齐设计稿 phone） */
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hh-reveal {
+    transform: translateY(12px);
   }
 
   .hh-bar {
+    flex-shrink: 0;
     justify-content: space-between;
-    padding: 10px var(--h5-x) 4px;
-    padding-top: max(10px, env(safe-area-inset-top));
+    padding: 12px var(--h5-x) 2px;
+    padding-top: max(12px, env(safe-area-inset-top));
   }
 
   .hh-bar__mark {
     font-size: var(--h5-brand) !important;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.26em;
   }
 
   .hh-bar__about {
     font-size: 11px !important;
-    letter-spacing: 0.12em;
-    padding: 6px 0 6px 12px;
+    letter-spacing: 0.1em;
+    padding: 6px 0 6px 10px;
   }
 
   .hh-hero,
   html.hh-page .content .hh-hero {
-    grid-template-columns: minmax(0, 1fr) var(--h5-stage) !important;
-    grid-template-areas:
-      "today today"
-      "title stage"
-      "rule rule"
-      "lead lead"
-      "actions actions" !important;
-    align-items: start;
-    column-gap: 12px;
-    padding: 4px var(--h5-x) 10px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--h5-x) 0;
+    text-align: center;
   }
 
-  .hh-hero__index {
+  .hh-hero__index,
+  .hh-hero__rule,
+  .hh-hero__actions {
     display: none !important;
   }
 
+  .hh-hero__stage {
+    order: 1;
+    position: relative !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto;
+    justify-self: center;
+    align-self: center;
+    pointer-events: none;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hh-hero__stage-inner {
+    aspect-ratio: auto;
+    height: 118px;
+  }
+
+  .hh-hero__stage-inner::before {
+    inset: 8% 18%;
+  }
+
+  .hh-hero__cun {
+    font-size: 76px !important;
+  }
+
+  .hh-hero__fang {
+    top: 16%;
+    left: 26%;
+    font-size: 12px !important;
+  }
+
+  .hh-hero__year {
+    font-size: 9px !important;
+    letter-spacing: 0.18em;
+    right: 24%;
+    bottom: 14%;
+  }
+
+  .hh-hero__frame {
+    inset: 8% 22%;
+  }
+
+  .hh-hero__frame span {
+    width: 10px;
+    height: 10px;
+  }
+
   .hh-hero__today {
-    margin: 0 0 8px;
+    order: 2;
+    margin: 2px 0 0;
     max-width: none;
   }
 
   .hh-hero__epigraph {
     font-size: var(--h5-quote) !important;
-    line-height: 1.4;
-    letter-spacing: 0.03em;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
   }
 
   .hh-hero__date {
     margin-top: 3px;
     font-size: var(--h5-meta) !important;
-    line-height: 1.35;
+    line-height: 1.3;
   }
 
   .hh-hero__title,
   html.hh-page .content .hh-hero__title {
+    order: 3;
     max-width: none;
+    margin: 8px 0 0;
     font-size: var(--h5-title) !important;
-    line-height: 1.2;
-    letter-spacing: 0.03em;
-    align-self: center;
+    line-height: 1.22;
+    letter-spacing: 0.12em;
+    padding: 0 !important;
+    border: none !important;
+    border-bottom: none !important;
+    background: none !important;
   }
 
+  /* spans 已是 block，再显示 br 会多出一行空白（红框空带） */
   .hh-hero__title-br {
-    display: block;
+    display: none !important;
   }
 
   .hh-hero__title-a,
   .hh-hero__title-b {
     display: block;
-  }
-
-  .hh-hero__stage {
-    width: var(--h5-stage) !important;
-    max-width: var(--h5-stage) !important;
-    margin: 0;
-    justify-self: end;
-    align-self: center;
-    pointer-events: none;
-  }
-
-  .hh-hero__stage-inner {
-    aspect-ratio: 1 / 1;
-  }
-
-  .hh-hero__cun {
-    font-size: 42px !important;
-  }
-
-  .hh-hero__fang {
-    top: 12%;
-    left: 12%;
-    font-size: 12px !important;
-  }
-
-  .hh-hero__year {
-    font-size: 8px !important;
-  }
-
-  .hh-hero__frame span {
-    width: 11px;
-    height: 11px;
-  }
-
-  .hh-hero__rule {
-    width: 36px;
-    margin-top: 8px;
+    line-height: 1.22;
+    border: none !important;
+    text-decoration: none !important;
   }
 
   .hh-hero__lead {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-top: 8px;
+    order: 4;
+    display: block;
+    margin: 6px 0 0;
     max-width: none;
     font-size: var(--h5-lead) !important;
-    line-height: 1.5;
+    line-height: 1.4;
+    color: var(--mute);
   }
 
   .hh-hero__lead-names {
-    display: block;
-    color: var(--bone);
-    letter-spacing: 0.06em;
+    display: inline;
+    color: var(--bone-dim);
+    letter-spacing: 0.04em;
   }
 
   .hh-hero__lead-more {
-    display: block;
+    display: inline;
+    font-size: 0;
     color: var(--mute);
   }
 
   .hh-hero__lead-more::before {
-    content: none;
+    content: " · 打开即用";
+    font-size: var(--h5-lead);
+    letter-spacing: 0.04em;
+    opacity: 1;
   }
 
-  .hh-hero__actions {
+  /* works — Draft D：三卡均分余高；印 | 文案 | 进入↗ 同行居中 */
+  .hh-works {
+    flex: 1 1 auto;
     margin-top: 12px;
-    gap: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 calc(var(--h5-x) - 2px) 8px;
+    min-height: 0;
   }
 
-  .hh-hero__cta {
-    font-size: 11px !important;
-    letter-spacing: 0.16em;
-  }
-
-  .hh-hero__cta-line {
-    width: 40px;
-  }
-
-  /* works = compact list rows, not desktop poster bands */
   .hh-works__head {
-    padding: 2px var(--h5-x) 8px;
+    flex-shrink: 0;
+    padding: 0 4px 2px;
+    max-width: none;
   }
 
   .hh-works__head::before {
-    left: var(--h5-x);
-    width: 32px;
+    display: none;
   }
 
   .hh-works__label,
@@ -1503,111 +1768,235 @@ html.hh-page .content .hh-band--moss .hh-band__name {
   }
 
   .hh-band {
-    contain-intrinsic-size: auto 120px;
+    flex: 1 1 0;
+    display: flex;
+    contain-intrinsic-size: auto 96px;
+    border-top: none;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(26, 24, 20, 0.06);
+    min-height: 0;
+  }
+
+  .hh-band__rail {
+    flex: 1;
+    display: flex;
+    width: 100%;
+    max-width: none;
+    margin: 0;
   }
 
   .hh-band__rail::before {
-    width: 2px;
+    display: none;
   }
 
   .hh-band__wash {
-    opacity: 0.55;
+    opacity: 1;
+  }
+
+  .hh-band--ink .hh-band__wash {
+    background:
+      radial-gradient(80% 120% at 100% 50%, rgba(90, 120, 150, 0.22), transparent 55%),
+      linear-gradient(105deg, rgba(90, 120, 150, 0.14), rgba(235, 232, 226, 0.35));
+  }
+
+  .hh-band--ember .hh-band__wash {
+    background:
+      radial-gradient(80% 120% at 100% 50%, rgba(180, 100, 60, 0.2), transparent 55%),
+      linear-gradient(105deg, rgba(180, 100, 60, 0.13), rgba(235, 232, 226, 0.35));
+  }
+
+  .hh-band--moss .hh-band__wash {
+    background:
+      radial-gradient(80% 120% at 100% 50%, rgba(70, 130, 100, 0.2), transparent 55%),
+      linear-gradient(105deg, rgba(70, 130, 100, 0.13), rgba(235, 232, 226, 0.35));
   }
 
   .hh-band__inner {
-    display: flex !important;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px var(--h5-x) !important;
+    flex: 1;
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: 52px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px 12px 10px !important;
+    position: relative;
+    overflow: hidden;
+    min-height: 72px;
+  }
+
+  .hh-band__seal {
+    display: grid !important;
+    place-items: center;
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    grid-column: 1;
+  }
+
+  .hh-band__seal small {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 400;
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
+  .hh-band--ink .hh-band__seal {
+    background: rgba(90, 120, 150, 0.18);
+    color: #2a4860;
+  }
+
+  .hh-band--ember .hh-band__seal {
+    background: rgba(180, 100, 60, 0.16);
+    color: #6a3a20;
+  }
+
+  .hh-band--moss .hh-band__seal {
+    background: rgba(70, 130, 100, 0.16);
+    color: #1a4030;
   }
 
   .hh-band__meta {
-    gap: 6px;
+    display: none !important;
   }
 
+  /* 文案左 + 进入右，垂直居中（勿把进入压到卡底） */
   .hh-band__body {
+    grid-column: 2;
     display: flex !important;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
   }
 
   .hh-band__copy {
     flex: 1;
     min-width: 0;
     max-width: none;
+    text-align: left;
   }
 
   .hh-band__aside {
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
     align-items: flex-end;
+    justify-content: center;
+    gap: 0;
   }
 
   .hh-band__short {
     display: none !important;
   }
 
-  .hh-band__num {
-    font-size: 13px !important;
-  }
-
-  .hh-band__slash,
-  .hh-band__tag {
-    font-size: 10px !important;
-  }
-
   .hh-band__name,
   html.hh-page .content .hh-band__name {
     font-size: var(--h5-work) !important;
-    letter-spacing: 0.02em !important;
-    line-height: 1.2 !important;
+    letter-spacing: 0.08em !important;
+    line-height: 1.15 !important;
   }
 
   .hh-band__en {
-    display: none !important;
+    display: block !important;
+    margin: 3px 0 0 !important;
+    font-size: 9px !important;
+    letter-spacing: 0.1em;
   }
 
   .hh-band__desc {
-    margin-top: 4px !important;
-    font-size: var(--h5-body) !important;
-    line-height: 1.45 !important;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    display: block !important;
+    margin: 5px 0 0 !important;
+    font-size: 11px !important;
+    line-height: 1.4;
+    color: var(--bone-dim);
   }
 
   .hh-band__cta {
+    display: inline-flex !important;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
     margin-top: 0;
-    padding: 10px 2px 10px 8px;
+    padding: 0;
     font-size: 10px !important;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
+    text-transform: none;
   }
 
   .hh-band__arrow {
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1;
   }
 
+  .hh-band__mark {
+    display: block !important;
+    position: absolute;
+    right: -4px;
+    bottom: -12px;
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.1;
+    z-index: 0;
+    /* 勿占 grid 第三列，否则把「进入」挤乱 */
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hh-band--ink .hh-band__mark { color: #3a5a78; }
+  .hh-band--ember .hh-band__mark { color: #a06038; }
+  .hh-band--moss .hh-band__mark { color: #3a7a58; }
+
   .hh-foot {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px 12px;
-    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
     font-size: 10px !important;
-    padding: 16px var(--h5-x) max(28px, env(safe-area-inset-bottom));
+    padding: 14px var(--h5-x) max(20px, env(safe-area-inset-bottom));
+  }
+
+  .hh-foot::before {
+    left: var(--h5-x);
+    width: 24px;
+  }
+
+  .hh-foot__visit {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .hh-foot__meta {
+    gap: 8px 12px;
+  }
+
+  .hh-foot__actions {
+    gap: 0;
   }
 
   .hh-foot__link {
     display: none !important;
   }
 
-  .hh-foot__mail {
-    grid-column: 1 / -1;
-    justify-self: start;
-    text-transform: none;
-    letter-spacing: 0.02em;
-    opacity: 0.85;
+  .hh-foot__top {
+    letter-spacing: 0.12em;
   }
 }
 </style>

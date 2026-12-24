@@ -585,7 +585,7 @@ html.hx-resume-page .content .hx,
 
 /* Align with homepage stone-paper palette (方寸). */
 .hx {
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
   --bg: #ebe8e2;
   --bg-deep: #e4e0d8;
   --surface: #f7f4ee;

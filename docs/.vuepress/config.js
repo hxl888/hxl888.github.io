@@ -12,9 +12,11 @@ module.exports = {
         // no Google Fonts — CN access hangs; system stacks only
         // :has(.hh) works without waiting for hh-page class (inline script often stripped in VP 0.12)
         ['style', {}, [
-            'html,body{background:#ebe8e2;margin:0;-webkit-tap-highlight-color:transparent}',
-            'a,button,input,label,[role=button],.clickable{-webkit-tap-highlight-color:transparent}',
+            'html,body{background:#ebe8e2;margin:0;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}',
+            '*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)}',
+            'a,button,input,label,[role=button],.clickable{-webkit-tap-highlight-color:rgba(0,0,0,0)}',
             'a,a:link,a:visited,a:hover,a:focus,a:active,a:focus-visible{text-decoration:none!important}',
+            ':focus:not(:focus-visible){outline:none}',
             '.content>.hh,.content>.hx{margin-top:0!important;padding-top:0!important}',
             'body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav,',
             'body:has(.hx) .navbar,body:has(.hx) .sidebar,body:has(.hx) .sidebar-button,body:has(.hx) .page-edit,body:has(.hx) .page-nav{display:none!important}',
