@@ -77,6 +77,8 @@
         class="hh-band hh-reveal"
         :class="'hh-band--' + w.tone"
         :href="w.href"
+        target="_blank"
+        rel="noopener noreferrer"
         :style="{ '--i': i }"
       >
         <div class="hh-band__rail">
