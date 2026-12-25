@@ -19,7 +19,7 @@ git commit -m 'deploy'
 # GitHub Pages 发布源是 gh-pages（不是 master）
 git push -f git@github.com:hxl888/hxl888.github.io.git HEAD:gh-pages
 
-scp -r ./* root@188.131.134.233:/webPro/hxlgo/``
-
+# 可选：同步自有服务器（SSH 不通时会超时，不影响 GitHub Pages）
+# scp -r ./* root@188.131.134.233:/webPro/hxlgo/
 
 cd -
