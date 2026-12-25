@@ -16,12 +16,8 @@ git init
 git add -A
 git commit -m 'deploy'
 
-# 如果发布到 https://<USERNAME>.github.io
-# git push -f git@github.com:hxl888/hxl888.github.io.git master
-
-# 如果发布到 https://<USERNAME>.github.io/<REPO>
-# git push -f git@github.com:hxl888/hxl888.github.io.git master:gh-pages
-git push -f git@github.com:hxl888/hxl888.github.io.git master
+# GitHub Pages 发布源是 gh-pages（不是 master）
+git push -f git@github.com:hxl888/hxl888.github.io.git HEAD:gh-pages
 
 scp -r ./* root@188.131.134.233:/webPro/hxlgo/``
 

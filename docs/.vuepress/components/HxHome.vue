@@ -80,6 +80,7 @@
         target="_blank"
         rel="noopener noreferrer"
         :style="{ '--i': i }"
+        @click.prevent="openWork(w.href)"
       >
         <div class="hh-band__rail">
           <div class="hh-band__wash" aria-hidden="true"></div>
@@ -544,6 +545,11 @@ export default {
       } else {
         location.assign(path)
       }
+    },
+    openWork (href) {
+      // 强制新标签打开子站，避免 VuePress/同域拦截成 SPA 跳转
+      var w = window.open(href, '_blank', 'noopener,noreferrer')
+      if (w) w.opener = null
     },
     onStageMove (e) {
       if (this.isH5) return
