@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>mac配置 | 方寸</title>
+    <meta name="description" content="方寸 · 可玩在此 · 经盘 · 片刻 · 音域">
+    <link rel="icon" href="/favicon.png">
+  <meta name="theme-color" content="#ebe8e2">
+  <style>html,body{background:#ebe8e2;margin:0;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,label,[role=button],.clickable{-webkit-tap-highlight-color:rgba(0,0,0,0)}a,a:link,a:visited,a:hover,a:focus,a:active,a:focus-visible{text-decoration:none!important}:focus:not(:focus-visible){outline:none}.content>.hh,.content>.hx{margin-top:0!important;padding-top:0!important}body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav,body:has(.hx) .navbar,body:has(.hx) .sidebar,body:has(.hx) .sidebar-button,body:has(.hx) .page-edit,body:has(.hx) .page-nav{display:none!important}body:has(.hh) .page,body:has(.hx) .page{padding:0!important}body:has(.hh) .content,body:has(.hx) .content{max-width:none!important;padding:0!important;margin:0!important}</style>
+  <script src="/hh-boot.js"></script>
+    
+    <link rel="preload" href="/assets/css/styles.fdcbf255.css" as="style"><link rel="preload" href="/assets/js/app.fdcbf255.js" as="script"><link rel="preload" href="/assets/js/17.abb35229.js" as="script">
+    <link rel="stylesheet" href="/assets/css/styles.fdcbf255.css">
+  </head>
+  <body>
+    <div id="app" data-server-rendered="true"><div class="theme-container no-sidebar"><header class="navbar"><div class="sidebar-button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" viewBox="0 0 448 512" class="icon"><path fill="currentColor" d="M436 124H12c-6.627 0-12-5.373-12-12V80c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12zm0 160H12c-6.627 0-12-5.373-12-12v-32c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12zm0 160H12c-6.627 0-12-5.373-12-12v-32c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12z"></path></svg></div><a href="/" class="home-link router-link-active"><!----><span class="site-name">
+      方寸
+    </span></a><div class="links"><div class="search-box"><input aria-label="Search" autocomplete="off" spellcheck="false" value=""><!----></div><nav class="nav-links can-hide"><div class="nav-item"><a href="/" class="nav-link">主页</a></div><div class="nav-item"><div class="dropdown-wrapper"><a class="dropdown-title"><span class="title">作品</span><span class="arrow right"></span></a><ul class="nav-dropdown" style="display:none;"><li class="dropdown-item"><!----><a href="/jingpan/" class="nav-link">紫微斗数</a></li><li class="dropdown-item"><!----><a href="/pianke/" class="nav-link">发泄片刻</a></li><li class="dropdown-item"><!----><a href="/yinyue/" class="nav-link">音域</a></li></ul></div></div><div class="nav-item"><a href="/pages/resume/myself.html" class="nav-link">简历</a></div><!----></nav></div></header><div class="sidebar-mask"></div><div class="sidebar"><nav class="nav-links"><div class="nav-item"><a href="/" class="nav-link">主页</a></div><div class="nav-item"><div class="dropdown-wrapper"><a class="dropdown-title"><span class="title">作品</span><span class="arrow right"></span></a><ul class="nav-dropdown" style="display:none;"><li class="dropdown-item"><!----><a href="/jingpan/" class="nav-link">紫微斗数</a></li><li class="dropdown-item"><!----><a href="/pianke/" class="nav-link">发泄片刻</a></li><li class="dropdown-item"><!----><a href="/yinyue/" class="nav-link">音域</a></li></ul></div></div><div class="nav-item"><a href="/pages/resume/myself.html" class="nav-link">简历</a></div><!----></nav><!----></div><div class="page"><div class="content"><h1 id="mac配置"><a href="#mac配置" class="header-anchor">#</a> mac配置</h1><h3 id="mac-下的-tree命令终端展示你的目录树结构"><a href="#mac-下的-tree命令终端展示你的目录树结构" class="header-anchor">#</a> mac 下的 tree命令终端展示你的目录树结构</h3><div class="language- extra-class"><pre class="language-text"><code>1. vi .zshrc
+2. alias tree=&quot;find . -print | sed -e 's;[^/]*/;|____;g;s;____|; |;g'&quot;
+alias tree=&quot;find . -print | sed -e 's;[^/]*/;|____;g;s;____|; |;g'&quot;
+3. source .zshrc
+</code></pre></div><h3 id="npm常用命令行"><a href="#npm常用命令行" class="header-anchor">#</a> npm常用命令行</h3><div class="language- extra-class"><pre class="language-text"><code>npm outdated 查看需要更新的版本
+npm info &lt;模块名&gt; 模块版本信息简介
+npm list -g --depth 0   npm查看全局安装过的包
+</code></pre></div><h3 id="nrm-镜像地址管理工具"><a href="#nrm-镜像地址管理工具" class="header-anchor">#</a> nrm 镜像地址管理工具</h3><div class="language- extra-class"><pre class="language-text"><code>npm install / brew install nrm
+nrm li 展示出来所有的镜像地址
+nrm test 测试本地所有镜像地址速度
+nrm use taobao 用法
+</code></pre></div></div><div class="page-edit"><!----><!----></div><!----></div></div></div>
+    <script src="/assets/js/app.fdcbf255.js" defer></script><script src="/assets/js/17.abb35229.js" defer></script>
+  </body>
+</html>
