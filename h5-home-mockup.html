@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>方寸 · H5 设计稿 · 作品区加料</title>
+  <style>
+    :root {
+      --bone: #1a1814;
+      --bone-dim: #5a554c;
+      --mute: #8a8478;
+      --line: rgba(26, 24, 20, 0.12);
+      --bronze: #8f7348;
+      --canvas: #ebe8e2;
+      --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #cfcac0;
+      font-family: var(--font-sans);
+      -webkit-tap-highlight-color: rgba(0,0,0,0);
+    }
+    a { color: inherit; text-decoration: none; }
+    .desk {
+      min-height: 100vh;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px 36px;
+      padding: 28px 16px 48px;
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .desk__label {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #5a554c;
+    }
+    .phone {
+      width: min(390px, 92vw);
+      height: 780px;
+      background: var(--canvas);
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 1px rgba(26, 24, 20, 0.08),
+        0 28px 56px -24px rgba(26, 24, 20, 0.4);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(70% 48% at 78% -4%, rgba(180, 150, 100, 0.2), transparent 62%),
+        radial-gradient(50% 40% at 8% 70%, rgba(90, 120, 140, 0.07), transparent 70%),
+        linear-gradient(180deg, #f4f1ea 0%, #ebe8e2 55%, #e2ddd4 100%);
+    }
+    .phone > * { position: relative; z-index: 1; }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 2px;
+      flex-shrink: 0;
+    }
+    .bar__mark {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.28em;
+      color: var(--bone);
+    }
+    .bar__about {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--bronze);
+    }
+
+    /* —— shared compact hero (keep B monument, tighten for richer works) —— */
+    .monument {
+      flex-shrink: 0;
+      position: relative;
+      height: 118px;
+      margin: 0 18px;
+      display: grid;
+      place-items: center;
+    }
+    .monument__frame {
+      position: absolute;
+      inset: 8% 22%;
+      border: 1px solid rgba(26, 24, 20, 0.1);
+      pointer-events: none;
+    }
+    .monument__frame span {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(196, 165, 116, 0.85);
+      border-style: solid;
+    }
+    .monument__frame span:nth-child(1) { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+    .monument__frame span:nth-child(2) { top: -1px; right: -1px; border-width: 1px 1px 0 0; }
+    .monument__frame span:nth-child(3) { bottom: -1px; left: -1px; border-width: 0 0 1px 1px; }
+    .monument__frame span:nth-child(4) { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+    .monument__fang {
+      position: absolute;
+      top: 16%;
+      left: 26%;
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--bronze);
+    }
+    .monument__cun {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 76px;
+      line-height: 0.88;
+      background: linear-gradient(180deg, #2a2418 0%, #8f7348 46%, #c4a06a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .monument__year {
+      position: absolute;
+      right: 24%;
+      bottom: 14%;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--mute);
+    }
+    .copy {
+      flex-shrink: 0;
+      padding: 2px 18px 0;
+      text-align: center;
+    }
+    .quote {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: var(--bronze);
+      line-height: 1.35;
+    }
+    .date {
+      margin: 3px 0 0;
+      font-size: 10px;
+      color: var(--mute);
+    }
+    .title {
+      margin: 8px 0 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0.12em;
+    }
+    .title span {
+      display: block;
+      background: linear-gradient(105deg, #3a3020 0%, #8f7348 45%, #c4a06a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lead {
+      margin: 6px 0 0;
+      font-size: 11px;
+      color: var(--mute);
+      letter-spacing: 0.04em;
+    }
+    .lead strong {
+      font-weight: 500;
+      color: var(--bone-dim);
+    }
+
+    /* ========== Draft D: 作品有面 —— 印记 + 一句说明 + 色域 ========== */
+    .works {
+      margin-top: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 14px 14px;
+      min-height: 0;
+    }
+    .works__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0 4px 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--mute);
+    }
+    .panel {
+      flex: 1;
+      position: relative;
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px 0 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 0;
+      border: 1px solid rgba(26, 24, 20, 0.06);
+    }
+    .panel__seal {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      flex-shrink: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .panel__seal small {
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 400;
+      letter-spacing: 0;
+      opacity: 0.7;
+    }
+    .panel__copy { min-width: 0; }
+    .panel__name {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+    }
+    .panel__en {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .panel__desc {
+      display: block;
+      margin-top: 5px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--bone-dim);
+      letter-spacing: 0.02em;
+    }
+    .panel__go {
+      align-self: center;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--bone);
+      opacity: 0.85;
+    }
+    .panel__go span:last-child {
+      font-size: 14px;
+      line-height: 1;
+    }
+    .panel__mark {
+      position: absolute;
+      right: -4px;
+      bottom: -10px;
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.1;
+    }
+
+    .panel--ink {
+      background:
+        radial-gradient(80% 120% at 100% 50%, rgba(90, 120, 150, 0.22), transparent 55%),
+        linear-gradient(105deg, rgba(90, 120, 150, 0.14), rgba(235, 232, 226, 0.4));
+    }
+    .panel--ink .panel__seal {
+      background: rgba(90, 120, 150, 0.18);
+      color: #2a4860;
+    }
+    .panel--ink .panel__name { color: #2a3848; }
+    .panel--ink .panel__mark { color: #3a5a78; }
+
+    .panel--ember {
+      background:
+        radial-gradient(80% 120% at 100% 50%, rgba(180, 100, 60, 0.2), transparent 55%),
+        linear-gradient(105deg, rgba(180, 100, 60, 0.13), rgba(235, 232, 226, 0.4));
+    }
+    .panel--ember .panel__seal {
+      background: rgba(180, 100, 60, 0.16);
+      color: #6a3a20;
+    }
+    .panel--ember .panel__name { color: #4a3020; }
+    .panel--ember .panel__mark { color: #a06038; }
+
+    .panel--moss {
+      background:
+        radial-gradient(80% 120% at 100% 50%, rgba(70, 130, 100, 0.2), transparent 55%),
+        linear-gradient(105deg, rgba(70, 130, 100, 0.13), rgba(235, 232, 226, 0.4));
+    }
+    .panel--moss .panel__seal {
+      background: rgba(70, 130, 100, 0.16);
+      color: #1a4030;
+    }
+    .panel--moss .panel__name { color: #1a3024; }
+    .panel--moss .panel__mark { color: #3a7a58; }
+
+    /* ========== Draft E: 竖条分色 · 左印右文 ========== */
+    .e .works { gap: 0; padding: 0; margin-top: 14px; }
+    .e .works__head { padding: 0 18px 6px; }
+    .e .strip {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      min-height: 0;
+      border-top: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .e .strip__rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
+      position: relative;
+    }
+    .e .strip__char {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: 0.06em;
+    }
+    .e .strip__num {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      opacity: 0.7;
+    }
+    .e .strip__body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 16px 10px 14px;
+      min-width: 0;
+      position: relative;
+    }
+    .e .strip__top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .e .strip__name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      line-height: 1.15;
+    }
+    .e .strip__go {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--bone);
+      flex-shrink: 0;
+    }
+    .e .strip__en {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+    .e .strip__desc {
+      margin: 6px 0 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--bone-dim);
+      max-width: 22em;
+    }
+    .e .strip--ink .strip__rail {
+      background: linear-gradient(180deg, rgba(90,120,150,0.28), rgba(90,120,150,0.1));
+      color: #2a4860;
+    }
+    .e .strip--ink .strip__name { color: #2a3848; }
+    .e .strip--ink .strip__body {
+      background: linear-gradient(90deg, rgba(90,120,150,0.08), transparent 70%);
+    }
+    .e .strip--ember .strip__rail {
+      background: linear-gradient(180deg, rgba(180,100,60,0.26), rgba(180,100,60,0.1));
+      color: #6a3a20;
+    }
+    .e .strip--ember .strip__name { color: #4a3020; }
+    .e .strip--ember .strip__body {
+      background: linear-gradient(90deg, rgba(180,100,60,0.08), transparent 70%);
+    }
+    .e .strip--moss .strip__rail {
+      background: linear-gradient(180deg, rgba(70,130,100,0.26), rgba(70,130,100,0.1));
+      color: #1a4030;
+    }
+    .e .strip--moss .strip__name { color: #1a3024; }
+    .e .strip--moss .strip__body {
+      background: linear-gradient(90deg, rgba(70,130,100,0.08), transparent 70%);
+    }
+
+    .note {
+      width: min(820px, 100%);
+      margin: 0 auto;
+      padding: 0 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #4a453c;
+      text-align: center;
+    }
+    .note em {
+      font-style: normal;
+      color: #7a5e32;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="desk">
+    <div class="col">
+      <p class="desk__label">Draft D · 色卡 + 印记 + 一句</p>
+      <div class="phone" aria-label="方寸 H5 设计稿 D">
+        <header class="bar">
+          <span class="bar__mark">方寸</span>
+          <a class="bar__about" href="#">关于我</a>
+        </header>
+        <div class="monument" aria-hidden="true">
+          <div class="monument__frame">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="monument__fang">方</span>
+          <span class="monument__cun">寸</span>
+          <p class="monument__year">2026</p>
+        </div>
+        <div class="copy">
+          <p class="quote">金气敛，少言多成。</p>
+          <p class="date">12月24日 · 星期三 · 冬月十六</p>
+          <h1 class="title">
+            <span>可玩在此</span>
+            <span>收于方寸</span>
+          </h1>
+          <p class="lead"><strong>经盘 · 片刻 · 音域</strong> · 打开即用</p>
+        </div>
+        <section class="works">
+          <div class="works__head">
+            <span>作品</span>
+            <span>03</span>
+          </div>
+          <a class="panel panel--ink" href="#">
+            <span class="panel__seal"><small>01</small>经</span>
+            <span class="panel__copy">
+              <span class="panel__name">紫微斗数</span>
+              <span class="panel__en">Jingpan · Almanac</span>
+              <span class="panel__desc">古籍对照排盘，只取底本</span>
+            </span>
+            <span class="panel__go"><span>进入</span><span>↗</span></span>
+            <span class="panel__mark" aria-hidden="true">术</span>
+          </a>
+          <a class="panel panel--ember" href="#">
+            <span class="panel__seal"><small>02</small>片</span>
+            <span class="panel__copy">
+              <span class="panel__name">发泄片刻</span>
+              <span class="panel__en">Pianke · Breath</span>
+              <span class="panel__desc">声景、呼吸灯，喘口气</span>
+            </span>
+            <span class="panel__go"><span>进入</span><span>↗</span></span>
+            <span class="panel__mark" aria-hidden="true">息</span>
+          </a>
+          <a class="panel panel--moss" href="#">
+            <span class="panel__seal"><small>03</small>音</span>
+            <span class="panel__copy">
+              <span class="panel__name">音域</span>
+              <span class="panel__en">Yinyue · Studio</span>
+              <span class="panel__desc">钢琴鼓组吉他，采样即弹</span>
+            </span>
+            <span class="panel__go"><span>进入</span><span>↗</span></span>
+            <span class="panel__mark" aria-hidden="true">乐</span>
+          </a>
+        </section>
+      </div>
+    </div>
+
+    <div class="col">
+      <p class="desk__label">Draft E · 左印色轨 + 说明</p>
+      <div class="phone e" aria-label="方寸 H5 设计稿 E">
+        <header class="bar">
+          <span class="bar__mark">方寸</span>
+          <a class="bar__about" href="#">关于我</a>
+        </header>
+        <div class="monument" aria-hidden="true">
+          <div class="monument__frame">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="monument__fang">方</span>
+          <span class="monument__cun">寸</span>
+          <p class="monument__year">2026</p>
+        </div>
+        <div class="copy">
+          <p class="quote">金气敛，少言多成。</p>
+          <p class="date">12月24日 · 星期三 · 冬月十六</p>
+          <h1 class="title">
+            <span>可玩在此</span>
+            <span>收于方寸</span>
+          </h1>
+          <p class="lead"><strong>经盘 · 片刻 · 音域</strong> · 打开即用</p>
+        </div>
+        <section class="works">
+          <div class="works__head">
+            <span>作品</span>
+            <span>03</span>
+          </div>
+          <a class="strip strip--ink" href="#">
+            <span class="strip__rail">
+              <span class="strip__char">经</span>
+              <span class="strip__num">01</span>
+            </span>
+            <span class="strip__body">
+              <span class="strip__top">
+                <span class="strip__name">紫微斗数</span>
+                <span class="strip__go">进入 ↗</span>
+              </span>
+              <span class="strip__en">Jingpan · 术数</span>
+              <span class="strip__desc">斗数、罗盘、老黄历 —— 对照排盘，不编白话。</span>
+            </span>
+          </a>
+          <a class="strip strip--ember" href="#">
+            <span class="strip__rail">
+              <span class="strip__char">片</span>
+              <span class="strip__num">02</span>
+            </span>
+            <span class="strip__body">
+              <span class="strip__top">
+                <span class="strip__name">发泄片刻</span>
+                <span class="strip__go">进入 ↗</span>
+              </span>
+              <span class="strip__en">Pianke · 减压</span>
+              <span class="strip__desc">声景混音、呼吸灯、指尖发泄，留一页空白。</span>
+            </span>
+          </a>
+          <a class="strip strip--moss" href="#">
+            <span class="strip__rail">
+              <span class="strip__char">音</span>
+              <span class="strip__num">03</span>
+            </span>
+            <span class="strip__body">
+              <span class="strip__top">
+                <span class="strip__name">音域</span>
+                <span class="strip__go">进入 ↗</span>
+              </span>
+              <span class="strip__en">Yinyue · 乐器</span>
+              <span class="strip__desc">钢琴、鼓组、吉他、贝斯 —— 浏览器里即弹。</span>
+            </span>
+          </a>
+        </section>
+      </div>
+    </div>
+  </div>
+  <p class="note">
+    圈出的列表太「三行一样」：补了<strong>单字印记</strong>（经 / 片 / 音）、<strong>色域面</strong>、<strong>一句说明</strong>、英文副标。<br />
+    <em>D</em> 圆角色卡更软；<em>E</em> 左轨色条更利落。<br />
+    回 <em>「用 D」</em> / <em>「用 E」</em>，或继续改，再落代码。
+  </p>
+</body>
+</html>

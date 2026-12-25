@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>坑中爬 | 方寸</title>
+    <meta name="description" content="方寸 · 可玩在此 · 经盘 · 片刻 · 音域">
+    <link rel="icon" href="/favicon.png">
+  <meta name="theme-color" content="#ebe8e2">
+  <style>html,body{background:#ebe8e2;margin:0;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}*,*::before,*::after{-webkit-tap-highlight-color:rgba(0,0,0,0)}a,button,input,label,[role=button],.clickable{-webkit-tap-highlight-color:rgba(0,0,0,0)}a,a:link,a:visited,a:hover,a:focus,a:active,a:focus-visible{text-decoration:none!important}:focus:not(:focus-visible){outline:none}.content>.hh,.content>.hx{margin-top:0!important;padding-top:0!important}body:has(.hh) .navbar,body:has(.hh) .sidebar,body:has(.hh) .sidebar-button,body:has(.hh) .page-edit,body:has(.hh) .page-nav,body:has(.hx) .navbar,body:has(.hx) .sidebar,body:has(.hx) .sidebar-button,body:has(.hx) .page-edit,body:has(.hx) .page-nav{display:none!important}body:has(.hh) .page,body:has(.hx) .page{padding:0!important}body:has(.hh) .content,body:has(.hx) .content{max-width:none!important;padding:0!important;margin:0!important}</style>
+  <script src="/hh-boot.js"></script>
+    
+    <link rel="preload" href="/assets/css/styles.998519b0.css" as="style"><link rel="preload" href="/assets/js/app.998519b0.js" as="script"><link rel="preload" href="/assets/js/21.4864413b.js" as="script">
+    <link rel="stylesheet" href="/assets/css/styles.998519b0.css">
+  </head>
+  <body>
+    <div id="app" data-server-rendered="true"><div class="theme-container no-sidebar"><header class="navbar"><div class="sidebar-button"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" viewBox="0 0 448 512" class="icon"><path fill="currentColor" d="M436 124H12c-6.627 0-12-5.373-12-12V80c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12zm0 160H12c-6.627 0-12-5.373-12-12v-32c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12zm0 160H12c-6.627 0-12-5.373-12-12v-32c0-6.627 5.373-12 12-12h424c6.627 0 12 5.373 12 12v32c0 6.627-5.373 12-12 12z"></path></svg></div><a href="/" class="home-link router-link-active"><!----><span class="site-name">
+      方寸
+    </span></a><div class="links"><div class="search-box"><input aria-label="Search" autocomplete="off" spellcheck="false" value=""><!----></div><nav class="nav-links can-hide"><div class="nav-item"><a href="/" class="nav-link">主页</a></div><div class="nav-item"><div class="dropdown-wrapper"><a class="dropdown-title"><span class="title">作品</span><span class="arrow right"></span></a><ul class="nav-dropdown" style="display:none;"><li class="dropdown-item"><!----><a href="/jingpan/" class="nav-link">紫微斗数</a></li><li class="dropdown-item"><!----><a href="/pianke/" class="nav-link">发泄片刻</a></li><li class="dropdown-item"><!----><a href="/yinyue/" class="nav-link">音域</a></li></ul></div></div><div class="nav-item"><a href="/pages/resume/myself.html" class="nav-link">简历</a></div><!----></nav></div></header><div class="sidebar-mask"></div><div class="sidebar"><nav class="nav-links"><div class="nav-item"><a href="/" class="nav-link">主页</a></div><div class="nav-item"><div class="dropdown-wrapper"><a class="dropdown-title"><span class="title">作品</span><span class="arrow right"></span></a><ul class="nav-dropdown" style="display:none;"><li class="dropdown-item"><!----><a href="/jingpan/" class="nav-link">紫微斗数</a></li><li class="dropdown-item"><!----><a href="/pianke/" class="nav-link">发泄片刻</a></li><li class="dropdown-item"><!----><a href="/yinyue/" class="nav-link">音域</a></li></ul></div></div><div class="nav-item"><a href="/pages/resume/myself.html" class="nav-link">简历</a></div><!----></nav><!----></div><div class="page"><div class="content"><h1 id="坑中爬"><a href="#坑中爬" class="header-anchor">#</a> 坑中爬</h1><h3 id="vue中app跳转碰到的问题："><a href="#vue中app跳转碰到的问题：" class="header-anchor">#</a> vue中app跳转碰到的问题：</h3><p>1.在ios9以下的版本中浏览器中：</p><div class="language- extra-class"><pre class="language-text"><code>针对于http跳转到https域名的链接后面加参数的情况下，域名302重定向到https后会默认把http跳转之前url上拼接的参数给删除掉
+</code></pre></div><p>2.vue中url跳转时：</p><div class="language- extra-class"><pre class="language-text"><code>例如this.$router.push({name:'list'， query: {type: 1}})；
+list页面下去获取type时：
+第一次跳转时候type是数字类型，再次刷新浏览器时type将变成String类型，要谨记！！！
+</code></pre></div><p>3.ios中safari不兼容JavaScript中Date转化为时间戳的问题</p><div class="language- extra-class"><pre class="language-text"><code>低版本的Safari解释new Date('2013-10-21')这个对象不一样，在IOS5中的Safari不支持这种写法，而它支持的写法为newDate('2013','10','21'),这样写就能解决&quot;Invalid Date&quot;的问题，能返回一个Javascript Date回来了。
+IOS5中的Safari能正确解析new Date()那么必须这么写new Date('2013/10/21');
+</code></pre></div><p>4.ios低版本上css属性不兼容问题</p><div class="language- extra-class"><pre class="language-text"><code>此处为package.json尾部
+&quot;browserslist&quot;: [
+    &quot;&gt; 1%&quot;,
+    &quot;last 2 versions&quot;,
+    &quot;iOS &gt;= 7&quot;,
+    &quot;Android &gt;= 4.1&quot;,
+    &quot;not ie &lt;= 8&quot;
+  ]
+ （ &quot;iOS &gt;= 7&quot;,&quot;Android &gt;= 4.1&quot;） 此处两句务必加上才起作用css才会兼容低版本浏览器！！！
+</code></pre></div></div><div class="page-edit"><!----><!----></div><!----></div></div></div>
+    <script src="/assets/js/app.998519b0.js" defer></script><script src="/assets/js/21.4864413b.js" defer></script>
+  </body>
+</html>
